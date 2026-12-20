@@ -149,11 +149,12 @@ GitHub Pages를 켜 두었다면 <https://limjihan.github.io/Study_star/public/>
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| 로그인 버튼 대신 “로그인 준비 중”만 보여요 | `public/js/firebase-config.js` 값을 확인하고 다시 `firebase deploy` |
+| 로그인 버튼 대신 “로그인 준비 중”만 보여요 | `public/js/firebase-config.js` 값을 확인하고 다시 `firebase deploy` (GitHub Pages는 커밋하고 1~2분 뒤 새로고침) |
 | “이 주소는 아직 로그인이 허용되지 않았어요” | Authentication → 설정 → **승인된 도메인**에 사이트 주소 추가 (`web.app`, `firebaseapp.com`, `localhost`는 처음부터 등록돼 있어요) |
 | “로그인 제공업체가 꺼져 있어요” | 3단계(Google 사용 설정) 확인 |
-| “데이터베이스를 찾을 수 없어…” | 4단계(Firestore 만들기)를 하고 `firebase deploy` 다시 실행 |
-| “권한이 없어…” | `firebase deploy`로 `firestore.rules`가 배포됐는지 확인 |
+| “브라우저가 로그인 창(팝업)을 막았어요” | 주소창의 팝업 차단 표시를 눌러 이 사이트의 팝업을 허용한 뒤 다시 로그인 |
+| “데이터베이스를 찾을 수 없어…” | 4단계(Firestore 만들기)를 하고 `firebase deploy` 다시 실행 (GitHub Pages는 규칙 탭에 `firestore.rules` 붙여넣기) |
+| “권한이 없어…” | `firebase deploy`로 `firestore.rules`가 배포됐는지 확인 (GitHub Pages는 Firestore → 규칙 탭에 붙여넣고 **게시**했는지 확인) |
 | 카카오톡·인스타그램에서 링크를 열면 로그인이 안 돼요 | Google 정책상 앱 안 브라우저에서는 로그인이 막혀 있어요. 사이트가 ‘외부 브라우저로 열기’ 안내를 띄워 줘요 |
 | 고쳤는데 사이트가 그대로예요 | 강력 새로고침 (Windows `Ctrl+Shift+R`, Mac `Cmd+Shift+R`) |
 

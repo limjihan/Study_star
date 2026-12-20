@@ -39,8 +39,11 @@ export function consumeRedirectResult(fb) {
 }
 
 /**
- * Google(기본) 또는 Apple 로그인.
- * 팝업이 막히면 리다이렉트 방식으로 다시 시도합니다.
+ * Google(기본) 또는 Apple 로그인. 기본은 팝업 방식입니다.
+ * 팝업이 막혔을 때 리다이렉트 방식으로 다시 시도하는 건 사이트 주소가
+ * authDomain과 같을 때(Firebase Hosting)뿐이에요. GitHub Pages처럼 주소가
+ * 다르면 최신 브라우저가 리다이렉트 결과를 읽지 못해 조용히 실패하므로,
+ * 그때는 오류를 그대로 넘겨 "팝업을 허용해 주세요" 안내를 띄웁니다.
  */
 export async function signIn(fb, providerName = 'google') {
   const { authMod, auth } = fb;
@@ -58,7 +61,9 @@ export async function signIn(fb, providerName = 'google') {
   try {
     return await authMod.signInWithPopup(auth, provider);
   } catch (err) {
-    if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+    const popupUnavailable =
+      err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment';
+    if (popupUnavailable && location.hostname === auth.app.options.authDomain) {
       await authMod.signInWithRedirect(auth, provider);
       return null;
     }

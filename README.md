@@ -1,6 +1,6 @@
 # Study Star
 
-매일의 공부 시간이 **계급장**이 되어, 남색 계급판에 왼쪽부터 차례로 쌓이는 공부 기록 웹사이트입니다.
+매일의 공부 시간이 **계급장**이 되어, 검은 계급판에 왼쪽부터 차례로 쌓이는 공부 기록 웹사이트입니다.
 계급판 위에는 서울대학교 상징을, 아래에는 내가 정한 좌우명을 새깁니다.
 
 ## 주요 기능
@@ -170,7 +170,7 @@ GitHub Pages를 켜 두었다면 <https://limjihan.github.io/Study_star/public/>
 | 기본 좌우명 | `public/js/store.js`의 `DEFAULT_MOTTO` |
 | 계급판 위의 로고 | `public/assets/snu-emblem.webp` |
 | 색·글꼴·크기 | `public/css/style.css` |
-| 예전 디자인(검은 벽) 다시 보기 | `design-archive/v1-black-wall/` |
+| 보관해 둔 다른 디자인(남색·금색) | `design-archive/v2-navy-gold/` |
 
 ## 내 컴퓨터에서 미리 보기
 

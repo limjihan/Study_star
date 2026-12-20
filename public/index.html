@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Star · 이름 없는 별</title>
+  <meta name="description" content="매일의 공부 시간이 계급장이 되어 별의 벽에 새겨집니다.">
+  <meta name="theme-color" content="#d6d6d2">
+  <meta property="og:title" content="Study Star · 이름 없는 별">
+  <meta property="og:description" content="매일의 공부 시간이 계급장이 되어 별의 벽에 새겨집니다.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/snu-emblem.webp">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Study Star 처음으로">
+      <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.6L12.00 1.20L14.70 8.88Z" fill="#9a9ea6"/><path d="M12 12.6L14.70 8.88L22.84 9.08Z" fill="#f4f5f7"/><path d="M12 12.6L22.84 9.08L16.37 14.02Z" fill="#9a9ea6"/><path d="M12 12.6L16.37 14.02L18.70 21.82Z" fill="#f4f5f7"/><path d="M12 12.6L18.70 21.82L12.00 17.20Z" fill="#9a9ea6"/><path d="M12 12.6L12.00 17.20L5.30 21.82Z" fill="#f4f5f7"/><path d="M12 12.6L5.30 21.82L7.63 14.02Z" fill="#9a9ea6"/><path d="M12 12.6L7.63 14.02L1.16 9.08Z" fill="#f4f5f7"/><path d="M12 12.6L1.16 9.08L9.30 8.88Z" fill="#9a9ea6"/><path d="M12 12.6L9.30 8.88L12.00 1.20Z" fill="#f4f5f7"/><path d="M12.00 1.20L14.70 8.88L22.84 9.08L16.37 14.02L18.70 21.82L12.00 17.20L5.30 21.82L7.63 14.02L1.16 9.08L9.30 8.88Z" fill="none" stroke="#2c2d30" stroke-width=".8" stroke-linejoin="round"/></svg>
+      <span class="brand-text"><strong>STUDY STAR</strong><span>이름 없는 별</span></span>
+    </a>
+    <div class="auth" id="auth" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <!-- 시작 화면: 별의 벽 -->
+    <section class="memorial" aria-label="별의 벽">
+      <div class="memorial-frame">
+      <div class="panel" id="panel">
+        <img class="emblem" src="assets/snu-emblem.webp" width="400" height="413" alt="서울대학교 상징">
+        <div class="wall-wrap">
+          <ol class="wall" id="wall" aria-label="공부 기록 계급장"></ol>
+          <p class="wall-note" id="wallNote"></p>
+        </div>
+      </div>
+
+      <figure class="plaque" id="plaque" title="눌러서 문구 바꾸기">
+        <blockquote class="plaque-text" id="mottoText"></blockquote>
+        <button type="button" class="plaque-edit" id="editMotto" aria-label="동판 문구 바꾸기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </figure>
+      </div>
+
+      <div class="today-bar">
+        <div class="today-summary" id="todaySummary" hidden></div>
+        <button type="button" class="btn btn-primary btn-lg" id="todayBtn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 17l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" fill="currentColor"/></svg>
+          <span>오늘의 별 새기기</span>
+        </button>
+        <p class="sync-note" id="syncNote"></p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="나의 기록 요약">
+      <div class="stat"><span class="stat-label">기록한 날</span><strong class="stat-value" id="statDays">0일</strong></div>
+      <div class="stat"><span class="stat-label">총 공부 시간</span><strong class="stat-value" id="statTotal">0분</strong></div>
+      <div class="stat"><span class="stat-label">하루 평균</span><strong class="stat-value" id="statAvg">—</strong></div>
+      <div class="stat"><span class="stat-label">연속 기록</span><strong class="stat-value" id="statStreak">0일</strong></div>
+      <div class="stat"><span class="stat-label">최고 계급</span><strong class="stat-value" id="statBest">—</strong></div>
+    </section>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="rankTitle">
+        <h2 id="rankTitle">계급표</h2>
+        <p class="card-sub">하루 공부 시간에 따라 계급장이 정해져요. 구간은 <b>이상 ~ 미만</b>이에요. (예: 1시간 30분은 중사)</p>
+        <ol class="rank-list" id="rankList"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="historyTitle">
+        <h2 id="historyTitle">공부 기록</h2>
+        <p class="card-sub">하루에 한 번 기록할 수 있어요. 오늘 기록은 오늘 안에 수정할 수 있어요.</p>
+        <ul class="history-list" id="historyList"></ul>
+        <p class="history-empty" id="historyEmpty">아직 기록이 없어요.</p>
+        <button type="button" class="btn btn-ghost btn-block" id="historyMore" hidden>더 보기</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>소리 없이 쌓인 시간은 별이 됩니다.</p>
+  </footer>
+
+  <!-- 오늘의 공부 시간 입력 -->
+  <dialog class="dialog record-dialog" id="recordDialog" aria-labelledby="rdTitle">
+    <form id="recordForm" novalidate>
+      <div class="rd-stage">
+        <div class="rd-insignia"><img id="rdImg" alt=""></div>
+        <p class="rd-rank" id="rdRank">병장</p>
+        <p class="rd-range" id="rdRange"></p>
+        <p class="rd-next" id="rdNext"></p>
+      </div>
+      <div class="rd-body">
+        <h2 id="rdTitle" tabindex="-1" autofocus>오늘의 공부 시간</h2>
+        <p class="rd-date" id="rdDate"></p>
+        <div class="time-inputs">
+          <label class="time-field">
+            <input id="rdHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0" aria-label="시간">
+            <span>시간</span>
+          </label>
+          <label class="time-field">
+            <input id="rdMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="분">
+            <span>분</span>
+          </label>
+        </div>
+        <input class="rd-slider" id="rdSlider" type="range" min="0" max="480" step="10" value="0" aria-label="공부 시간 슬라이더">
+        <div class="slider-scale" aria-hidden="true"><span>0</span><span>2시간</span><span>4시간</span><span>6시간</span><span>8시간</span></div>
+        <p class="form-error" id="rdError" role="alert"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="rdCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="rdSubmit">별 새기기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 동판 문구 수정 -->
+  <dialog class="dialog" id="mottoDialog" aria-labelledby="mottoTitle">
+    <form id="mottoForm" class="dialog-body" novalidate>
+      <h2 id="mottoTitle">동판에 새길 문구</h2>
+      <p class="card-sub">별의 벽 아래 동판에 새겨지는 문구예요. 줄바꿈도 그대로 새겨져요.</p>
+      <textarea id="mottoInput" rows="4" maxlength="120" spellcheck="false"></textarea>
+      <div class="motto-meta">
+        <button type="button" class="link-btn" id="mottoReset">기본 문구로 되돌리기</button>
+        <span id="mottoCount">0 / 120</span>
+      </div>
+      <p class="form-error" id="mottoError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="mottoCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="mottoSubmit">새기기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 카카오톡 등 앱 내 브라우저 안내 -->
+  <dialog class="dialog" id="inappDialog" aria-labelledby="inappTitle">
+    <div class="dialog-body">
+      <h2 id="inappTitle">다른 브라우저에서 열어 주세요</h2>
+      <p class="card-sub">카카오톡·인스타그램 같은 앱 안의 브라우저에서는 Google이 로그인을 막고 있어요. 오른쪽 위 메뉴(⋮ 또는 공유 버튼)에서 <b>‘다른 브라우저로 열기’</b>나 <b>‘Safari/Chrome으로 열기’</b>를 눌러 주세요.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="inappCopy">링크 복사</button>
+        <button type="button" class="btn btn-primary" id="inappOpen" hidden>외부 브라우저로 열기</button>
+        <button type="button" class="btn btn-ghost" id="inappClose">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -9,12 +9,12 @@
 //  ※ 비워 두더라도 Firebase Hosting에 배포하면 설정을 자동으로 불러옵니다.
 // ─────────────────────────────────────────────────────────────
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: '', // ← 웹 앱(</>)을 등록하면 나오는 'AIza…'로 시작하는 값
+  authDomain: 'study-star-adf83.firebaseapp.com',
+  projectId: 'study-star-adf83',
+  storageBucket: 'study-star-adf83.firebasestorage.app',
+  messagingSenderId: '858023673676',
+  appId: '', // ← '1:858023673676:web:…' 형태의 값
 };
 
 // Apple 로그인은 Apple Developer Program(연 $99) 가입 후

@@ -15,7 +15,7 @@ export const RANKS = [
   { id: 'sowi', name: '소위', group: '장교', min: 180, img: 'assets/insignia/sowi.webp' },
   { id: 'soryeong', name: '소령', group: '장교', min: 240, img: 'assets/insignia/soryeong.webp' },
   { id: 'junjang', name: '준장', group: '장성', min: 300, img: 'assets/insignia/junjang.webp' },
-  // 대장: 준장 별 4개를 길게 이어 붙인 계급장 (벽에서 3칸을 차지)
+  // 대장: 준장 계급장 4개를 길게 이어 붙인 계급장 (벽에서 3칸을 차지)
   { id: 'daejang', name: '대장', group: '장성', min: 360, img: 'assets/insignia/daejang.webp', wide: true },
 ];
 

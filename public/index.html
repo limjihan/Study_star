@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Study Star · 이름 없는 별</title>
-  <meta name="description" content="매일의 공부 시간이 계급장이 되어 별의 벽에 새겨집니다.">
+  <title>Study Star</title>
+  <meta name="description" content="매일의 공부 시간이 계급이 되어 벽에 차례로 새겨집니다.">
   <meta name="theme-color" content="#d6d6d2">
-  <meta property="og:title" content="Study Star · 이름 없는 별">
-  <meta property="og:description" content="매일의 공부 시간이 계급장이 되어 별의 벽에 새겨집니다.">
+  <meta property="og:title" content="Study Star">
+  <meta property="og:description" content="매일의 공부 시간이 계급이 되어 벽에 차례로 새겨집니다.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -22,14 +22,14 @@
   <header class="topbar">
     <a class="brand" href="./" aria-label="Study Star 처음으로">
       <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.6L12.00 1.20L14.70 8.88Z" fill="#9a9ea6"/><path d="M12 12.6L14.70 8.88L22.84 9.08Z" fill="#f4f5f7"/><path d="M12 12.6L22.84 9.08L16.37 14.02Z" fill="#9a9ea6"/><path d="M12 12.6L16.37 14.02L18.70 21.82Z" fill="#f4f5f7"/><path d="M12 12.6L18.70 21.82L12.00 17.20Z" fill="#9a9ea6"/><path d="M12 12.6L12.00 17.20L5.30 21.82Z" fill="#f4f5f7"/><path d="M12 12.6L5.30 21.82L7.63 14.02Z" fill="#9a9ea6"/><path d="M12 12.6L7.63 14.02L1.16 9.08Z" fill="#f4f5f7"/><path d="M12 12.6L1.16 9.08L9.30 8.88Z" fill="#9a9ea6"/><path d="M12 12.6L9.30 8.88L12.00 1.20Z" fill="#f4f5f7"/><path d="M12.00 1.20L14.70 8.88L22.84 9.08L16.37 14.02L18.70 21.82L12.00 17.20L5.30 21.82L7.63 14.02L1.16 9.08L9.30 8.88Z" fill="none" stroke="#2c2d30" stroke-width=".8" stroke-linejoin="round"/></svg>
-      <span class="brand-text"><strong>STUDY STAR</strong><span>이름 없는 별</span></span>
+      <span class="brand-text"><strong>STUDY STAR</strong></span>
     </a>
     <div class="auth" id="auth" aria-live="polite"></div>
   </header>
 
   <main>
-    <!-- 시작 화면: 별의 벽 -->
-    <section class="memorial" aria-label="별의 벽">
+    <!-- 시작 화면: 계급의 벽 -->
+    <section class="memorial" aria-label="계급의 벽">
       <div class="memorial-frame">
       <div class="panel" id="panel">
         <img class="emblem" src="assets/snu-emblem.webp" width="400" height="413" alt="서울대학교 상징">
@@ -51,7 +51,7 @@
         <div class="today-summary" id="todaySummary" hidden></div>
         <button type="button" class="btn btn-primary btn-lg" id="todayBtn" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 17l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" fill="currentColor"/></svg>
-          <span>오늘의 별 새기기</span>
+          <span>오늘의 계급 새기기</span>
         </button>
         <p class="sync-note" id="syncNote"></p>
       </div>
@@ -83,7 +83,7 @@
   </main>
 
   <footer class="footer">
-    <p>소리 없이 쌓인 시간은 별이 됩니다.</p>
+    <p>소리 없이 쌓인 시간은 계급이 됩니다.</p>
   </footer>
 
   <!-- 오늘의 공부 시간 입력 -->
@@ -114,7 +114,7 @@
       </div>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" id="rdCancel">취소</button>
-        <button type="submit" class="btn btn-primary" id="rdSubmit">별 새기기</button>
+        <button type="submit" class="btn btn-primary" id="rdSubmit">계급 새기기</button>
       </div>
     </form>
   </dialog>
@@ -123,7 +123,7 @@
   <dialog class="dialog" id="mottoDialog" aria-labelledby="mottoTitle">
     <form id="mottoForm" class="dialog-body" novalidate>
       <h2 id="mottoTitle">동판에 새길 문구</h2>
-      <p class="card-sub">별의 벽 아래 동판에 새겨지는 문구예요. 줄바꿈도 그대로 새겨져요.</p>
+      <p class="card-sub">계급이 쌓이는 벽 아래 동판에 새겨지는 문구예요. 줄바꿈도 그대로 새겨져요.</p>
       <textarea id="mottoInput" rows="4" maxlength="120" spellcheck="false"></textarea>
       <div class="motto-meta">
         <button type="button" class="link-btn" id="mottoReset">기본 문구로 되돌리기</button>

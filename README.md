@@ -1,4 +1,4 @@
-# Study Star · 
+# Study Star
 
 매일의 공부 시간이 **계급장**이 되어, 검은 벽에 왼쪽부터 차례로 새겨지는 공부 기록 웹사이트입니다.
 벽 위에는 서울대학교 상징을, 아래 동판에는 내가 정한 문구를 새깁니다.
@@ -24,7 +24,7 @@
 | 3시간 ~ 4시간 | 소위 |
 | 4시간 ~ 5시간 | 소령 |
 | 5시간 ~ 6시간 | 준장 |
-| 6시간 이상 | 대장 (준장 별 4개를 길게, 벽에서 3칸) |
+| 6시간 이상 | 대장 (준장 계급장 4개를 길게, 벽에서 3칸) |
 
 구간은 **이상 ~ 미만**이에요. 예) 1시간 30분은 중사.
 
@@ -118,6 +118,18 @@ firebase deploy
 
 > - Windows PowerShell에서 “스크립트를 실행할 수 없으므로…” 오류가 나면 **명령 프롬프트(cmd)** 에서 실행하세요.
 > - Mac에서 `npm install -g`가 권한 오류(EACCES)로 실패하면 앞에 `sudo `를 붙여 실행하세요.
+
+### GitHub Pages로 공개할 때 (프로그램 설치 없이)
+
+GitHub Pages를 켜 두었다면 <https://limjihan.github.io/Study_star/public/> 에서 사이트가 열려요.
+이 주소에서 Google 로그인을 쓰려면, 위 1~4단계를 한 뒤 아래를 추가로 해 주세요. 5단계(`firebase deploy`)는 하지 않아도 돼요.
+
+1. **설정값 넣기**: GitHub 저장소에서 `public/js/firebase-config.js` 열기 → 연필(✏️) 아이콘 → 2단계에서 복사한 값 붙여넣기 → **Commit changes**
+2. **승인된 도메인 추가**: Firebase 콘솔 → Authentication → 설정 → 승인된 도메인 → **도메인 추가** → `limjihan.github.io`
+3. **보안 규칙 붙여넣기**: Firebase 콘솔 → Firestore Database → **규칙** 탭 → 원래 내용을 모두 지우고 이 저장소의 `firestore.rules` 내용을 붙여넣기 → **게시**
+4. 1~2분 뒤 사이트를 새로고침하면 오른쪽 위에 **Google로 로그인** 버튼이 생겨요.
+
+> GitHub에서 “API 키가 노출됐다”는 경고 메일이 올 수 있어요. Firebase 웹 설정값은 원래 공개되는 값이라 괜찮아요. 데이터는 3번의 보안 규칙이 지켜 줘요.
 
 #### 설치 없이 브라우저에서 배포하기 (Google Cloud Shell)
 

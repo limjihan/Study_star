@@ -310,7 +310,7 @@ function renderWall(highlight) {
 
   if (loading) {
     els.wall.replaceChildren();
-    setWallNote('별을 불러오는 중…');
+    setWallNote('계급을 불러오는 중…');
     return;
   }
   if (state.dataPhase === 'error') {
@@ -323,8 +323,8 @@ function renderWall(highlight) {
   els.wall.replaceChildren(...entries.map(([date, minutes]) => insigniaNode(date, minutes, date === highlight)));
 
   if (entries.length) setWallNote('');
-  else if (!state.user && state.authPhase === 'ready') setWallNote('오늘의 공부 시간을 기록해 첫 번째 별을 새겨 보세요. 로그인하면 저장해 둔 별이 이곳에 나타나요.');
-  else setWallNote('오늘의 공부 시간을 기록하면, 첫 번째 별이 이곳에 새겨집니다.');
+  else if (!state.user && state.authPhase === 'ready') setWallNote('오늘의 공부 시간을 기록해 계급을 새겨 보세요. 로그인하면 저장해 둔 계급이 이곳에 나타나요.');
+  else setWallNote('오늘의 공부 시간을 기록하면, 계급이 이곳에 새겨집니다.');
 
   if (highlight) {
     const node = els.wall.querySelector(`[data-date="${highlight}"]`);
@@ -359,7 +359,7 @@ function renderToday() {
   const ready = state.dataPhase === 'ready';
   const minutes = state.records.get(state.today);
   els.todayBtn.disabled = !ready;
-  els.todayBtn.querySelector('span').textContent = minutes ? '오늘 기록 수정하기' : '오늘의 별 새기기';
+  els.todayBtn.querySelector('span').textContent = minutes ? '오늘 기록 수정하기' : '오늘의 계급 새기기';
 
   if (ready && minutes) {
     const rank = rankFor(minutes);
@@ -377,12 +377,12 @@ function renderToday() {
     /* 불러오는 중에는 비워 둡니다 */
   } else if (state.user) {
     const name = state.user.displayName;
-    note.push(name ? `${name}님의 별은 계정에 안전하게 저장돼요.` : '내 별은 계정에 안전하게 저장돼요.');
+    note.push(name ? `${name}님의 계급은 계정에 안전하게 저장돼요.` : '내 계급은 계정에 안전하게 저장돼요.');
   } else if (state.authPhase === 'ready') {
     note.push(
       '지금은 이 브라우저에만 임시로 저장돼요. ',
       h('button', { type: 'button', class: 'link-btn', onclick: () => login('google') }, 'Google로 로그인'),
-      '하면 어느 기기에서든 내 별을 볼 수 있어요.',
+      '하면 어느 기기에서든 내 계급을 볼 수 있어요.',
     );
   } else {
     note.push('로그인이 아직 설정되지 않아 이 브라우저에만 저장돼요.');
@@ -472,7 +472,7 @@ function openRecordDialog() {
   const existing = state.records.get(state.dialogDate);
   els.rd.title.textContent = existing ? '오늘 기록 수정' : '오늘의 공부 시간';
   els.rd.date.textContent = formatLongDate(state.dialogDate);
-  els.rd.submit.textContent = existing ? '수정하기' : '별 새기기';
+  els.rd.submit.textContent = existing ? '수정하기' : '계급 새기기';
   els.rd.error.textContent = '';
   setTimeInputs(existing ?? 0);
   updatePreview(existing ?? 0, false);
@@ -565,7 +565,7 @@ async function submitRecord(event) {
     els.rd.dialog.close();
     renderAll({ highlight: date });
     const rank = rankFor(total);
-    toast(isNew ? `오늘의 별이 새겨졌어요 · ${rank.name}` : `오늘 기록을 고쳤어요 · ${rank.name}`);
+    toast(isNew ? `오늘의 계급이 새겨졌어요 · ${rank.name}` : `오늘 기록을 고쳤어요 · ${rank.name}`);
   } catch (err) {
     console.error(err);
     els.rd.error.textContent = dataErrorMessage(err, '저장하지');

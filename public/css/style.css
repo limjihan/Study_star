@@ -1,4 +1,4 @@
-/* ───────────────────────── Study Star · 이름 없는 별 ───────────────────────── */
+/* ───────────────────────── Study Star ───────────────────────── */
 
 :root {
   --stone: #cfd0cd;
@@ -76,7 +76,6 @@ h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong { font-size: 13px; letter-spacing: 0.22em; }
-.brand-text span { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.04em; }
 
 .auth { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .auth-skeleton {
@@ -193,7 +192,7 @@ h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em
 .icon-btn:hover { background: rgba(0, 0, 0, 0.06); color: #b3261e; }
 .icon-btn svg { width: 18px; height: 18px; }
 
-/* ───────── 별의 벽 (메인) ───────── */
+/* ───────── 계급의 벽 (메인) ───────── */
 main {
   max-width: 1160px;
   margin: 0 auto;
@@ -202,7 +201,7 @@ main {
 
 .memorial { padding-top: clamp(4px, 1.5vw, 18px); }
 
-/* 첫 화면에 별의 벽과 동판이 함께 보이도록 화면 높이에 맞춰 크기를 정합니다. */
+/* 첫 화면에 계급의 벽과 동판이 함께 보이도록 화면 높이에 맞춰 크기를 정합니다. */
 .memorial-frame { width: min(100%, 1080px); margin: 0 auto; container-type: inline-size; }
 @supports (height: 1svh) {
   .memorial-frame { width: min(100%, 1080px, max(600px, (100svh - 330px) * 1.5)); }
@@ -680,7 +679,6 @@ main {
   .stat:last-child { grid-column: span 2; }
   .stat-value { font-size: 18px; }
   .user-name { display: none; }
-  .brand-text span { display: none; }
 }
 @media (max-width: 380px) {
   .btn-google span { display: none; }

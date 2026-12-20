@@ -35,7 +35,10 @@
 Google의 **Firebase 무료 요금제(Spark)** 하나로 로그인·저장·호스팅을 모두 해결합니다. 카드 등록이 필요 없어요.
 처음 한 번만 아래 순서대로 하면 되고, 15분 정도 걸려요.
 
-> Firebase 콘솔 메뉴 위치는 가끔 바뀌어요. 메뉴가 안 보이면 왼쪽 메뉴나 상단 검색창에서 이름(예: Authentication)을 찾으세요.
+> Firebase 콘솔 메뉴 위치는 가끔 바뀌어요. 메뉴가 안 보이면 왼쪽 메뉴의 묶음을 펼쳐 보거나(휴대폰은 왼쪽 위 ☰), 아래 주소로 바로 들어가세요. `<프로젝트ID>`만 내 것으로 바꾸면 돼요.
+> - Authentication: `https://console.firebase.google.com/project/<프로젝트ID>/authentication`
+> - 승인된 도메인: `https://console.firebase.google.com/project/<프로젝트ID>/authentication/settings`
+> - Firestore: `https://console.firebase.google.com/project/<프로젝트ID>/firestore`
 
 ### 1. Firebase 프로젝트 만들기
 

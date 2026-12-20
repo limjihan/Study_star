@@ -327,6 +327,34 @@ main {
   animation: shimmer 1.6s linear infinite;
 }
 
+/* 계급이 하나도 없을 때: 문구를 판 가운데에 */
+.board.is-empty { display: flex; flex-direction: column; }
+.board.is-empty .grid-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.board.is-empty .grid-note { margin: 0 auto; }
+
+/* — 목표에 다가가는 명예의 벽 — (연한 글씨, 양옆에 가는 선) */
+.grid-note.is-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: none;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(14px, 2.3cqi, 22px);
+  letter-spacing: 0.18em;
+  color: rgba(225, 225, 228, 0.3);
+}
+.grid-note.is-placeholder::before,
+.grid-note.is-placeholder::after {
+  content: "";
+  flex: none;
+  width: clamp(18px, 5cqi, 48px);
+  height: 1px;
+  background: currentColor;
+}
+.grid-note.is-placeholder::before { margin-right: 0.9em; }
+.grid-note.is-placeholder::after { margin-left: 0.72em; } /* 마지막 글자 뒤 자간만큼 덜 띄움 */
+
 /* ───────── 좌우명 (금속판) ───────── */
 .motto {
   position: relative;

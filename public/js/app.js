@@ -323,8 +323,7 @@ function renderGrid(highlight) {
   els.grid.replaceChildren(...entries.map(([date, minutes]) => insigniaNode(date, minutes, date === highlight)));
 
   if (entries.length) setGridNote('');
-  else if (!state.user && state.authPhase === 'ready') setGridNote('오늘의 공부 시간을 기록해 계급을 새겨 보세요. 로그인하면 저장해 둔 계급이 이곳에 나타나요.');
-  else setGridNote('오늘의 공부 시간을 기록하면, 계급이 이곳에 새겨집니다.');
+  else setGridNote(EMPTY_BOARD_TEXT, true);
 
   if (highlight) {
     const node = els.grid.querySelector(`[data-date="${highlight}"]`);
@@ -332,9 +331,15 @@ function renderGrid(highlight) {
   }
 }
 
-function setGridNote(text) {
+/** 계급이 하나도 없을 때 판 가운데에 연하게 보이는 문구 */
+const EMPTY_BOARD_TEXT = '목표에 다가가는 명예의 벽';
+
+function setGridNote(text, placeholder = false) {
   els.gridNote.textContent = text;
   els.gridNote.hidden = !text;
+  els.gridNote.classList.toggle('is-placeholder', placeholder);
+  // 판이 비어 있으면 안내 문구를 판 가운데로
+  els.board.classList.toggle('is-empty', !els.grid.childElementCount);
 }
 
 function insigniaNode(date, minutes, isNew) {

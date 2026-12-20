@@ -8,10 +8,10 @@ const $ = (selector) => document.querySelector(selector);
 
 const els = {
   auth: $('#auth'),
-  panel: $('#panel'),
-  wall: $('#wall'),
-  wallNote: $('#wallNote'),
-  plaque: $('#plaque'),
+  board: $('#board'),
+  grid: $('#insigniaGrid'),
+  gridNote: $('#gridNote'),
+  motto: $('#motto'),
   motto: $('#mottoText'),
   editMotto: $('#editMotto'),
   todayBtn: $('#todayBtn'),
@@ -225,7 +225,7 @@ async function migrateGuestData(store, data) {
   }
   if (state.migrationDeclined) return;
 
-  const what = [pending.length ? `공부 기록 ${pending.length}개` : '', moveMotto ? '동판 문구' : '']
+  const what = [pending.length ? `공부 기록 ${pending.length}개` : '', moveMotto ? '좌우명' : '']
     .filter(Boolean)
     .join('와 ');
   if (!confirm(`이 브라우저에 임시로 저장된 ${what}를 내 계정으로 옮길까요?`)) {
@@ -246,7 +246,7 @@ async function migrateGuestData(store, data) {
 function renderAll(options = {}) {
   renderAuth();
   renderMotto();
-  renderWall(options.highlight);
+  renderGrid(options.highlight);
   renderToday();
   renderStats();
   renderRanks();
@@ -303,38 +303,38 @@ function renderMotto() {
   els.editMotto.disabled = state.dataPhase !== 'ready';
 }
 
-function renderWall(highlight) {
+function renderGrid(highlight) {
   const loading = state.dataPhase === 'loading';
-  els.panel.classList.toggle('is-loading', loading);
+  els.board.classList.toggle('is-loading', loading);
   hideTooltip();
 
   if (loading) {
-    els.wall.replaceChildren();
-    setWallNote('계급을 불러오는 중…');
+    els.grid.replaceChildren();
+    setGridNote('계급을 불러오는 중…');
     return;
   }
   if (state.dataPhase === 'error') {
-    els.wall.replaceChildren();
-    setWallNote('기록을 불러오지 못했어요. 잠시 후 새로고침 해 주세요.');
+    els.grid.replaceChildren();
+    setGridNote('기록을 불러오지 못했어요. 잠시 후 새로고침 해 주세요.');
     return;
   }
 
   const entries = sortedEntries();
-  els.wall.replaceChildren(...entries.map(([date, minutes]) => insigniaNode(date, minutes, date === highlight)));
+  els.grid.replaceChildren(...entries.map(([date, minutes]) => insigniaNode(date, minutes, date === highlight)));
 
-  if (entries.length) setWallNote('');
-  else if (!state.user && state.authPhase === 'ready') setWallNote('오늘의 공부 시간을 기록해 계급을 새겨 보세요. 로그인하면 저장해 둔 계급이 이곳에 나타나요.');
-  else setWallNote('오늘의 공부 시간을 기록하면, 계급이 이곳에 새겨집니다.');
+  if (entries.length) setGridNote('');
+  else if (!state.user && state.authPhase === 'ready') setGridNote('오늘의 공부 시간을 기록해 계급을 새겨 보세요. 로그인하면 저장해 둔 계급이 이곳에 나타나요.');
+  else setGridNote('오늘의 공부 시간을 기록하면, 계급이 이곳에 새겨집니다.');
 
   if (highlight) {
-    const node = els.wall.querySelector(`[data-date="${highlight}"]`);
+    const node = els.grid.querySelector(`[data-date="${highlight}"]`);
     node?.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
   }
 }
 
-function setWallNote(text) {
-  els.wallNote.textContent = text;
-  els.wallNote.hidden = !text;
+function setGridNote(text) {
+  els.gridNote.textContent = text;
+  els.gridNote.hidden = !text;
 }
 
 function insigniaNode(date, minutes, isNew) {
@@ -578,7 +578,7 @@ async function submitRecord(event) {
 async function deleteRecord(date) {
   const minutes = state.records.get(date);
   if (minutes == null || !state.store) return;
-  const ok = confirm(`${formatLongDate(date)} 기록(${formatDuration(minutes)} · ${rankFor(minutes).name})을 삭제할까요?\n벽에 새겨진 계급장도 함께 지워져요.`);
+  const ok = confirm(`${formatLongDate(date)} 기록(${formatDuration(minutes)} · ${rankFor(minutes).name})을 삭제할까요?\n계급판의 계급장도 함께 지워져요.`);
   if (!ok) return;
   try {
     await state.store.deleteRecord(date);
@@ -591,7 +591,7 @@ async function deleteRecord(date) {
   }
 }
 
-/* ───────────────────────── 동판 문구 ───────────────────────── */
+/* ───────────────────────── 좌우명 ───────────────────────── */
 
 function openMottoDialog() {
   if (state.dataPhase !== 'ready' || els.md.dialog.open) return;
@@ -632,7 +632,7 @@ async function submitMotto(event) {
     state.motto = text;
     els.md.dialog.close();
     renderMotto();
-    toast('동판에 새 문구를 새겼어요.');
+    toast('새 좌우명을 새겼어요.');
   } catch (err) {
     console.error(err);
     els.md.error.textContent = dataErrorMessage(err, '저장하지');
@@ -756,8 +756,8 @@ async function copyLink() {
 
 function bindEvents() {
   els.todayBtn.addEventListener('click', openRecordDialog);
-  // 동판(문구)을 누르면 바로 수정 — 연필 버튼의 클릭도 여기로 전달돼요.
-  els.plaque.addEventListener('click', openMottoDialog);
+  // 좌우명을 누르면 바로 수정 — 연필 버튼의 클릭도 여기로 전달돼요.
+  els.motto.addEventListener('click', openMottoDialog);
   els.historyMore.addEventListener('click', () => {
     state.historyExpanded = !state.historyExpanded;
     renderHistory();
@@ -796,7 +796,7 @@ function bindEvents() {
     });
   }
 
-  bindWallTooltip();
+  bindGridTooltip();
 
   // 자정이 지나면 '오늘'을 새로 계산
   setInterval(checkDayChange, 30_000);
@@ -815,33 +815,33 @@ function checkDayChange() {
 
 /* 계급장에 마우스를 올리거나 탭하면 날짜·시간·계급을 보여 줍니다. */
 
-function bindWallTooltip() {
+function bindGridTooltip() {
   let lastPointerType = 'mouse';
   let lastPointerDown = 0;
   const target = (e) => e.target.closest?.('.insignia');
 
-  els.wall.addEventListener('pointerdown', (e) => {
+  els.grid.addEventListener('pointerdown', (e) => {
     lastPointerType = e.pointerType;
     lastPointerDown = performance.now();
   });
-  els.wall.addEventListener('pointerover', (e) => {
+  els.grid.addEventListener('pointerover', (e) => {
     const li = target(e);
     if (li && e.pointerType === 'mouse') showTooltip(li);
   });
-  els.wall.addEventListener('pointerout', (e) => {
+  els.grid.addEventListener('pointerout', (e) => {
     const li = target(e);
     if (li && e.pointerType === 'mouse' && !li.contains(e.relatedTarget)) hideTooltip();
   });
-  els.wall.addEventListener('focusin', (e) => {
+  els.grid.addEventListener('focusin', (e) => {
     if (performance.now() - lastPointerDown < 600) return;
     const li = target(e);
     if (li) showTooltip(li);
   });
-  els.wall.addEventListener('focusout', () => {
+  els.grid.addEventListener('focusout', () => {
     if (lastPointerType !== 'mouse' && performance.now() - lastPointerDown < 600) return;
     hideTooltip();
   });
-  els.wall.addEventListener('click', (e) => {
+  els.grid.addEventListener('click', (e) => {
     const li = target(e);
     if (!li || lastPointerType === 'mouse') return;
     if (tooltipTarget === li) hideTooltip();

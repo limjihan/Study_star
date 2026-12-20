@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Study Star</title>
-  <meta name="description" content="매일의 공부 시간이 계급이 되어 벽에 차례로 새겨집니다.">
-  <meta name="theme-color" content="#d6d6d2">
+  <meta name="description" content="매일의 공부 시간이 계급이 되어 차례로 쌓입니다.">
+  <meta name="theme-color" content="#f3f0e8">
   <meta property="og:title" content="Study Star">
-  <meta property="og:description" content="매일의 공부 시간이 계급이 되어 벽에 차례로 새겨집니다.">
+  <meta property="og:description" content="매일의 공부 시간이 계급이 되어 차례로 쌓입니다.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -28,20 +28,21 @@
   </header>
 
   <main>
-    <!-- 시작 화면: 계급의 벽 -->
-    <section class="memorial" aria-label="계급의 벽">
-      <div class="memorial-frame">
-      <div class="panel" id="panel">
+    <!-- 시작 화면: 계급판 -->
+    <section class="hero" aria-label="나의 계급">
+      <div class="hero-frame">
+      <div class="board" id="board">
         <img class="emblem" src="assets/snu-emblem.webp" width="400" height="413" alt="서울대학교 상징">
-        <div class="wall-wrap">
-          <ol class="wall" id="wall" aria-label="공부 기록 계급장"></ol>
-          <p class="wall-note" id="wallNote"></p>
+        <p class="board-title" aria-hidden="true">나의 계급</p>
+        <div class="grid-wrap">
+          <ol class="insignia-grid" id="insigniaGrid" aria-label="공부 기록 계급장"></ol>
+          <p class="grid-note" id="gridNote"></p>
         </div>
       </div>
 
-      <figure class="plaque" id="plaque" title="눌러서 문구 바꾸기">
-        <blockquote class="plaque-text" id="mottoText"></blockquote>
-        <button type="button" class="plaque-edit" id="editMotto" aria-label="동판 문구 바꾸기">
+      <figure class="motto" id="motto" title="눌러서 좌우명 바꾸기">
+        <blockquote class="motto-text" id="mottoText"></blockquote>
+        <button type="button" class="motto-edit" id="editMotto" aria-label="좌우명 바꾸기">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </figure>
@@ -119,11 +120,11 @@
     </form>
   </dialog>
 
-  <!-- 동판 문구 수정 -->
+  <!-- 좌우명 수정 -->
   <dialog class="dialog" id="mottoDialog" aria-labelledby="mottoTitle">
     <form id="mottoForm" class="dialog-body" novalidate>
-      <h2 id="mottoTitle">동판에 새길 문구</h2>
-      <p class="card-sub">계급이 쌓이는 벽 아래 동판에 새겨지는 문구예요. 줄바꿈도 그대로 새겨져요.</p>
+      <h2 id="mottoTitle">나의 좌우명</h2>
+      <p class="card-sub">계급판 아래에 새겨지는 문구예요. 줄바꿈도 그대로 보여요.</p>
       <textarea id="mottoInput" rows="4" maxlength="120" spellcheck="false"></textarea>
       <div class="motto-meta">
         <button type="button" class="link-btn" id="mottoReset">기본 문구로 되돌리기</button>

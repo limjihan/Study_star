@@ -1,33 +1,42 @@
 rules_version = '2';
 
-// 각 사용자는 자기 데이터만 읽고 쓸 수 있어요.
-//   users/{uid}                → { motto, updatedAt }
-//   users/{uid}/records/{날짜}  → { date, minutes, createdAt, updatedAt }
+// Study Star 보안 규칙
+//  - 로그인한 본인만 자기 기록을 읽고 쓸 수 있어요.
+//  - 정해진 모양의 데이터만 저장할 수 있어요.
+//  ※ 이 파일을 고치면 Firebase 콘솔 → Firestore Database → 규칙에 붙여넣고 '게시'를 눌러야 적용돼요.
 service cloud.firestore {
   match /databases/{database}/documents {
-
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // 좌우명 · 카테고리 · 쉬는 타이머 설정 · 지금 재고 있는 타이머
+    function validUser(d) {
+      return d.keys().hasOnly(['motto', 'categories', 'settings', 'timer', 'done', 'updatedAt'])
+        && (!('motto' in d) || (d.motto is string && d.motto.size() > 0 && d.motto.size() <= 200))
+        && (!('categories' in d) || (d.categories is list && d.categories.size() <= 50))
+        && (!('settings' in d) || (d.settings is map && d.settings.size() <= 10))
+        && (!('timer' in d) || d.timer == null || (d.timer is map && d.timer.keys().hasOnly(['id', 'cat', 'at'])))
+        && (!('done' in d) || (d.done is list && d.done.size() <= 60));
+    }
+
+    // 하루 기록: minutes(전체 분), seconds(전체 초), parts(카테고리별 초)
+    function validRecord(date, d) {
+      return date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.keys().hasOnly(['date', 'minutes', 'seconds', 'parts', 'createdAt', 'updatedAt'])
+        && d.date == date
+        && d.minutes is int && d.minutes >= 1 && d.minutes <= 1440
+        && (!('seconds' in d) || (d.seconds is int && d.seconds >= 60 && d.seconds <= 86400))
+        && (!('parts' in d) || (d.parts is map && d.parts.size() <= 60));
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['motto', 'updatedAt'])
-        && request.resource.data.motto is string
-        && request.resource.data.motto.size() > 0
-        && request.resource.data.motto.size() <= 200;
+      allow create, update: if isOwner(uid) && validUser(request.resource.data);
 
-      // 하루 한 개: 문서 ID가 날짜(YYYY-MM-DD)
       match /records/{date} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid)
-          && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-          && request.resource.data.keys().hasOnly(['date', 'minutes', 'createdAt', 'updatedAt'])
-          && request.resource.data.date == date
-          && request.resource.data.minutes is int
-          && request.resource.data.minutes >= 1
-          && request.resource.data.minutes <= 1440;
+        allow create, update: if isOwner(uid) && validRecord(date, request.resource.data);
       }
     }
   }

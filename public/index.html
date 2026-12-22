@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-app="2">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,12 +11,15 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Study Star">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <link rel="preload" as="image" href="assets/snu-emblem.webp">
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -47,12 +50,46 @@
       </figure>
       </div>
 
+      <!-- 공부 타이머가 흐르는 동안 보이는 판 -->
+      <section class="timer" id="timer" tabindex="-1" aria-label="공부 타이머" hidden>
+        <div class="timer-what">
+          <span class="timer-state"><i aria-hidden="true"></i>공부 중</span>
+          <strong class="timer-cat" id="timerCat"></strong>
+          <span class="timer-cat-time" id="timerCatTime"></span>
+        </div>
+        <div class="timer-main">
+          <span class="timer-label">오늘 공부 시간</span>
+          <span class="timer-digits" id="timerDigits" role="timer" aria-live="off">00:00:00</span>
+        </div>
+        <div class="timer-side">
+          <button type="button" class="timer-break" id="timerBreak" title="쉬는 타이머 설정">
+            <span id="timerBreakLabel"></span>
+            <b id="timerBreakLeft"></b>
+          </button>
+          <button type="button" class="btn btn-stop" id="stopBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span>멈추기</span>
+          </button>
+        </div>
+        <p class="timer-hint" id="timerHint" hidden></p>
+        <span class="timer-progress" aria-hidden="true"><i id="timerProgress"></i></span>
+      </section>
+
       <div class="today-bar">
-        <div class="today-summary" id="todaySummary" hidden></div>
-        <button type="button" class="btn btn-primary btn-lg" id="todayBtn" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 17l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" fill="currentColor"/></svg>
-          <span>오늘의 계급 새기기</span>
-        </button>
+        <div class="today-actions" id="todayActions">
+          <button type="button" class="btn btn-primary btn-lg" id="studyBtn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>
+            <span>공부하기</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-lg" id="todayBtn" disabled>직접 입력</button>
+        </div>
+        <div class="today-info" id="todayInfo">
+          <button type="button" class="today-summary" id="todaySummary" hidden></button>
+          <button type="button" class="today-break" id="breakBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18.2V6.4l9-2v11.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><ellipse cx="7" cy="18.2" rx="2.7" ry="2.1" fill="currentColor"/><ellipse cx="16" cy="15.7" rx="2.7" ry="2.1" fill="currentColor"/></svg>
+            <span id="breakText">쉬는 타이머</span>
+          </button>
+        </div>
         <p class="sync-note" id="syncNote"></p>
       </div>
     </section>
@@ -74,7 +111,7 @@
 
       <section class="card" aria-labelledby="historyTitle">
         <h2 id="historyTitle">공부 기록</h2>
-        <p class="card-sub">하루에 한 번 기록할 수 있어요. 오늘 기록은 오늘 안에 수정할 수 있어요.</p>
+        <p class="card-sub">계급을 누르면 전체 공부 시간과 카테고리별 시간이 보여요. 오늘 기록은 오늘 안에 고칠 수 있어요.</p>
         <ul class="history-list" id="historyList"></ul>
         <p class="history-empty" id="historyEmpty">아직 기록이 없어요.</p>
         <button type="button" class="btn btn-ghost btn-block" id="historyMore" hidden>더 보기</button>
@@ -93,11 +130,13 @@
         <div class="rd-insignia"><img id="rdImg" alt=""></div>
         <p class="rd-rank" id="rdRank">병장</p>
         <p class="rd-range" id="rdRange"></p>
+        <p class="rd-total" id="rdTotal" hidden></p>
         <p class="rd-next" id="rdNext"></p>
       </div>
       <div class="rd-body">
         <h2 id="rdTitle" tabindex="-1" autofocus>오늘의 공부 시간</h2>
         <p class="rd-date" id="rdDate"></p>
+        <div class="cat-chips" id="rdCats" role="radiogroup" aria-label="카테고리" hidden></div>
         <div class="time-inputs">
           <label class="time-field">
             <input id="rdHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0" aria-label="시간">
@@ -108,7 +147,7 @@
             <span>분</span>
           </label>
         </div>
-        <input class="rd-slider" id="rdSlider" type="range" min="0" max="480" step="10" value="0" aria-label="공부 시간 슬라이더">
+        <input class="slider rd-slider" id="rdSlider" type="range" min="0" max="480" step="10" value="0" aria-label="공부 시간 슬라이더">
         <div class="slider-scale" aria-hidden="true"><span>0</span><span>2시간</span><span>4시간</span><span>6시간</span><span>8시간</span></div>
         <p class="form-error" id="rdError" role="alert"></p>
       </div>
@@ -117,6 +156,131 @@
         <button type="submit" class="btn btn-primary" id="rdSubmit">계급 새기기</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- 무엇을 공부할지 고르기 -->
+  <dialog class="dialog" id="pickDialog" aria-labelledby="pickTitle">
+    <div class="dialog-body">
+      <h2 id="pickTitle" tabindex="-1" autofocus>무엇을 공부할까요?</h2>
+      <p class="card-sub" id="pickSub"></p>
+      <ul class="pick-list" id="pickList"></ul>
+      <form class="pick-add" id="pickAdd" novalidate>
+        <input id="pickInput" type="text" maxlength="20" placeholder="새 카테고리 (예: 수학)" aria-label="새 카테고리 이름" autocomplete="off" enterkeyhint="done">
+        <button type="submit" class="btn btn-ghost">추가</button>
+      </form>
+      <p class="form-error" id="pickError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="pickCancel">닫기</button>
+        <button type="button" class="btn btn-primary" id="pickPlain">카테고리 없이 시작</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 계급을 눌렀을 때: 그날의 공부 시간 -->
+  <dialog class="dialog day-dialog" id="dayDialog" aria-labelledby="dayRank">
+    <div class="rd-stage">
+      <div class="rd-insignia"><img id="dayImg" alt=""></div>
+      <p class="rd-rank" id="dayRank" tabindex="-1" autofocus></p>
+      <p class="rd-range" id="dayDate"></p>
+    </div>
+    <div class="rd-body">
+      <p class="day-total"><span>전체 공부 시간</span><strong id="dayTotal"></strong></p>
+      <ul class="day-parts" id="dayParts"></ul>
+      <p class="day-note" id="dayNote" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="dayEdit">시간 고치기</button>
+      <button type="button" class="btn btn-primary" id="dayClose">닫기</button>
+    </div>
+  </dialog>
+
+  <!-- 쉬는 타이머와 알림 설정 (바꾸는 즉시 저장) -->
+  <dialog class="dialog" id="breakDialog" aria-labelledby="breakTitle">
+    <div class="dialog-body">
+      <h2 id="breakTitle" tabindex="-1" autofocus>쉬는 타이머</h2>
+      <p class="card-sub">공부 타이머가 흐르는 동안, 정한 시간마다 잔잔한 피아노 소리로 쉬는 시간을 알려 드려요.</p>
+
+      <label class="switch">
+        <span><b>쉬는 시간 알려 주기</b></span>
+        <input type="checkbox" id="brOn" role="switch">
+      </label>
+      <div class="set-group" id="brGroup">
+        <div class="time-inputs">
+          <label class="time-field">
+            <input id="brHours" type="number" inputmode="numeric" min="0" max="10" step="1" aria-label="쉬는 간격 시간">
+            <span>시간</span>
+          </label>
+          <label class="time-field">
+            <input id="brMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" aria-label="쉬는 간격 분">
+            <span>분마다</span>
+          </label>
+        </div>
+        <p class="form-error" id="brError" role="alert"></p>
+        <div class="volume">
+          <label for="brVolume">소리 크기</label>
+          <input class="slider" id="brVolume" type="range" min="0" max="100" step="5">
+          <button type="button" class="btn btn-ghost btn-sm" id="brTest">들어 보기</button>
+        </div>
+        <label class="switch" id="brBackgroundRow">
+          <span><b>화면이 꺼져도 소리 듣기</b><small>다른 앱에서 틀어 둔 음악은 멈출 수 있어요.</small></span>
+          <input type="checkbox" id="brBackground" role="switch">
+        </label>
+      </div>
+
+      <label class="switch">
+        <span><b>창을 내리면 알림 보내기</b><small id="brNotifyNote"></small></span>
+        <input type="checkbox" id="brNotify" role="switch">
+      </label>
+      <label class="switch" id="brAwakeRow">
+        <span><b>화면 켜 두기</b><small>타이머가 흐르는 동안 화면이 저절로 꺼지지 않아요.</small></span>
+        <input type="checkbox" id="brAwake" role="switch">
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="installBtn" hidden>앱으로 설치하기</button>
+        <button type="button" class="btn btn-primary" id="brClose">완료</button>
+      </div>
+      <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
+    </div>
+  </dialog>
+
+  <!-- 타이머를 아주 오래 켜 두었을 때 -->
+  <dialog class="dialog" id="longDialog" aria-labelledby="longTitle">
+    <form id="longForm" class="dialog-body" novalidate>
+      <h2 id="longTitle" tabindex="-1" autofocus>공부 시간을 확인해 주세요</h2>
+      <p class="card-sub" id="longSub"></p>
+      <div class="time-inputs">
+        <label class="time-field">
+          <input id="longHours" type="number" inputmode="numeric" min="0" max="24" step="1" aria-label="시간">
+          <span>시간</span>
+        </label>
+        <label class="time-field">
+          <input id="longMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" aria-label="분">
+          <span>분</span>
+        </label>
+      </div>
+      <p class="form-error" id="longError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="longCancel">계속 재기</button>
+        <button type="submit" class="btn btn-primary">이 시간으로 기록하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 관리자 안내: Firestore 규칙이 예전 버전일 때 -->
+  <dialog class="dialog" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="dialog-body">
+      <h2 id="rulesTitle">저장 규칙을 한 번만 새로 게시해 주세요</h2>
+      <p class="card-sub">사이트 관리자용 안내예요. Firebase의 저장 규칙이 예전 버전이라 새 기록을 계정에 저장하지 못하고 있어요. 지금까지의 기록은 <b>이 기기에 그대로 보관</b>되어 있고, 규칙을 게시하면 저절로 계정에 저장돼요.</p>
+      <ol class="steps">
+        <li><button type="button" class="btn btn-ghost btn-sm" id="rulesCopy">1. 새 규칙 복사하기</button></li>
+        <li><a class="btn btn-ghost btn-sm" id="rulesOpen" target="_blank" rel="noopener">2. 규칙 페이지 열기</a></li>
+        <li>3. 규칙 칸의 내용을 <b>모두 지우고 붙여넣은 뒤</b> ‘게시’를 눌러 주세요.</li>
+      </ol>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="rulesClose">닫기</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- 좌우명 수정 -->
@@ -150,7 +314,8 @@
     </div>
   </dialog>
 
+  <div class="notices" id="notices" role="status" aria-live="polite"></div>
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

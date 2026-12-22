@@ -1,0 +1,16 @@
+{
+  "name": "Study Star",
+  "short_name": "Study Star",
+  "description": "매일의 공부 시간이 계급이 되어 차례로 쌓입니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cfd0cd",
+  "theme_color": "#d6d6d2",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

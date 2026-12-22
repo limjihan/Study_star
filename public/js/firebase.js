@@ -1,5 +1,7 @@
 // Firebase(로그인 + Firestore 저장) 연결. 설정이 있을 때만 app.js가 불러옵니다.
 
+import { applyOps, datesTouched, decodeDay, encodeDay, normalizeUser, userPatch } from './core.js?v=2';
+
 const SDK_VERSION = '13.5.1';
 const SDK = `https://www.gstatic.com/firebasejs/${SDK_VERSION}`;
 
@@ -76,57 +78,75 @@ export function signOut(fb) {
 }
 
 /**
- * 로그인한 사용자의 Firestore 저장소.
- *   users/{uid}                 → { motto, updatedAt }
- *   users/{uid}/records/{날짜}   → { date: 'YYYY-MM-DD', minutes, createdAt, updatedAt }
+ * 로그인한 사용자의 Firestore 저장소. (store.js가 사용)
+ *   users/{uid}                 → { motto, categories, settings, timer, done, updatedAt }
+ *   users/{uid}/records/{날짜}   → { date, minutes, seconds, parts, createdAt, updatedAt }
  */
-export function createCloudStore(fb, uid) {
+export function connectCloud(fb, uid) {
   const { db, fs } = fb;
   const userRef = fs.doc(db, 'users', uid);
   const recordsRef = fs.collection(db, 'users', uid, 'records');
 
   return {
-    kind: 'cloud',
+    /** 서버의 데이터를 실시간으로 받습니다. 다른 기기에서 시작한 타이머도 바로 보여요. */
+    listen({ user, days, error }) {
+      const live = { includeMetadataChanges: true };
+      const stops = [
+        fs.onSnapshot(
+          userRef,
+          live,
+          (snap) => {
+            if (!snap.metadata.fromCache) user(normalizeUser(snap.data())); // fromCache: 서버 확인 전의 임시 값
+          },
+          error,
+        ),
+        fs.onSnapshot(
+          recordsRef,
+          live,
+          (snap) => {
+            if (snap.metadata.fromCache) return;
+            const all = {};
+            snap.forEach((doc) => {
+              const day = decodeDay(doc.data());
+              if (day) all[doc.id] = day;
+            });
+            days(all);
+          },
+          error,
+        ),
+      ];
+      return () => stops.forEach((stop) => stop());
+    },
 
-    async load() {
-      const [userSnap, recordSnap] = await Promise.all([fs.getDoc(userRef), fs.getDocs(recordsRef)]);
-      const userData = userSnap.exists() ? userSnap.data() : {};
-      const records = new Map();
-      recordSnap.forEach((snap) => {
-        const minutes = snap.data().minutes;
-        if (Number.isInteger(minutes) && minutes > 0) records.set(snap.id, minutes);
+    /**
+     * 작업들을 서버의 최신 데이터에 이어서 적용합니다. (트랜잭션)
+     * 저장한 뒤의 값 { motto, categories, …, days: { 날짜: 기록 | null } } 을 돌려줍니다.
+     */
+    commit(ops) {
+      return fs.runTransaction(db, async (tx) => {
+        const user = normalizeUser((await tx.get(userRef)).data());
+        const dates = datesTouched(user, ops);
+        const refs = dates.map((date) => fs.doc(recordsRef, date));
+        const snaps = await Promise.all(refs.map((ref) => tx.get(ref)));
+
+        const before = { ...user, days: {} };
+        snaps.forEach((snap, i) => {
+          const day = decodeDay(snap.data());
+          if (day) before.days[dates[i]] = day;
+        });
+        const { days, ...after } = applyOps(before, ops);
+
+        const now = fs.serverTimestamp();
+        const patch = userPatch(user, after);
+        if (patch) tx.set(userRef, { ...patch, updatedAt: now }, { merge: true });
+        dates.forEach((date, i) => {
+          const day = days[date];
+          if (JSON.stringify(day) === JSON.stringify(before.days[date])) return;
+          if (day) tx.set(refs[i], { ...encodeDay(date, day), createdAt: snaps[i].data()?.createdAt ?? now, updatedAt: now });
+          else if (snaps[i].exists()) tx.delete(refs[i]);
+        });
+        return { ...after, days: Object.fromEntries(dates.map((date) => [date, days[date] ?? null])) };
       });
-      return { motto: typeof userData.motto === 'string' ? userData.motto : null, records };
-    },
-
-    async saveRecord(date, minutes, isNew = false) {
-      const data = { date, minutes, updatedAt: fs.serverTimestamp() };
-      if (isNew) data.createdAt = fs.serverTimestamp();
-      await fs.setDoc(fs.doc(recordsRef, date), data, { merge: true });
-    },
-
-    async deleteRecord(date) {
-      await fs.deleteDoc(fs.doc(recordsRef, date));
-    },
-
-    async saveMotto(motto) {
-      await fs.setDoc(userRef, { motto, updatedAt: fs.serverTimestamp() }, { merge: true });
-    },
-
-    /** 게스트 기록 여러 개를 한 번에 옮깁니다. entries: [[date, minutes], ...] */
-    async importRecords(entries) {
-      for (let i = 0; i < entries.length; i += 400) {
-        const batch = fs.writeBatch(db);
-        for (const [date, minutes] of entries.slice(i, i + 400)) {
-          batch.set(fs.doc(recordsRef, date), {
-            date,
-            minutes,
-            createdAt: fs.serverTimestamp(),
-            updatedAt: fs.serverTimestamp(),
-          });
-        }
-        await batch.commit();
-      }
     },
   };
 }

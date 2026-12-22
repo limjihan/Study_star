@@ -1,10 +1,10 @@
-// 피아노 소리.
+// 소리. rankUp: 계급이 오를 때 (부서지고 맞물리는 소리와 웅장한 관현악), rest: 쉬는 시간 (피아노)
 //   play('rankUp' | 'rest')  화면을 보고 있을 때 들려주는 소리 (Web Audio)
 //   background               휴대폰에서 화면이 꺼져도 쉬는 소리를 들려주기 위한 재생기 (<audio>)
-// 녹음: Salamander Grand Piano (Alexander Holm, CC BY 3.0) · 만드는 법: tools/piano/render.py
+// 만드는 법: tools/rank-sound/render.py, tools/piano/render.py · 녹음의 출처: README
 
 const FILES = {
-  rankUp: new URL('../assets/sound/rank-up.mp3', import.meta.url).href,
+  rankUp: new URL('../assets/sound/promotion.mp3', import.meta.url).href,
   rest: new URL('../assets/sound/break.mp3', import.meta.url).href,
 };
 export const soundFiles = Object.values(FILES);
@@ -123,23 +123,37 @@ function rest() {
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-/** 인터넷이 끊겨 소리 파일을 못 받았을 때 쓰는 간단한 피아노풍 소리 */
-async function synth(name) {
-  const notes = name === 'rest'
-    ? [[0, 72, 0.5], [0.35, 77, 0.6], [0.7, 81, 0.75], [1.9, 79, 0.6], [2.6, 77, 0.55], [3.6, 72, 0.5], [3.7, 81, 0.6]]
-    : [[0, 55, 0.25], [0.6, 59, 0.3], [1.2, 61, 0.4], [1.8, 64, 0.5], [2.34, 38, 0.8], [2.38, 50, 0.7], [2.42, 57, 0.7], [2.46, 66, 0.7], [2.5, 74, 0.8], [3.6, 76, 0.5], [3.9, 78, 0.6], [4.2, 81, 0.6]];
-  const out = new OfflineAudioContext(2, RATE * 8, RATE);
-  for (const [at, midi, strength] of notes) {
-    [1, 2, 3, 4].forEach((partial) => {
-      const osc = new OscillatorNode(out, { frequency: 440 * 2 ** ((midi - 69) / 12) * partial });
-      const env = new GainNode(out, { gain: 0 });
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime((strength * 0.16) / partial ** 1.8, at + 0.012);
-      env.gain.setTargetAtTime(0, at + 0.012, 1.1 / partial);
-      osc.connect(env).connect(out.destination);
-      osc.start(at);
-      osc.stop(at + 6);
-    });
+/** 인터넷이 끊겨 소리 파일을 못 받았을 때 대신 쓰는 간단한 소리 */
+function synth(name) {
+  const out = new OfflineAudioContext(2, RATE * 9, RATE);
+  const tone = (at, hertz, strength, fall, attack = 0.012) => {
+    const osc = new OscillatorNode(out, { frequency: hertz });
+    const env = new GainNode(out, { gain: 0 });
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(strength, at + attack);
+    env.gain.setTargetAtTime(0, at + attack, fall);
+    osc.connect(env).connect(out.destination);
+    osc.start(at);
+    osc.stop(9);
+  };
+  const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+
+  if (name === 'rest') {
+    const notes = [[0, 72, 0.5], [0.35, 77, 0.6], [0.7, 81, 0.75], [1.9, 79, 0.6], [2.6, 77, 0.55], [3.6, 72, 0.5], [3.7, 81, 0.6]];
+    for (const [at, midi, strength] of notes) {
+      for (const n of [1, 2, 3, 4]) tone(at, hertz(midi) * n, (strength * 0.16) / n ** 1.8, 1.1 / n);
+    }
+  } else {
+    // 장면(forge.js의 TIMES)에 맞춘 북과 쇳소리: 금이 가고, 부서지고, 맞물리고, 완성되고, 이름이 나타날 때
+    const hits = [[0.35, 0.12], [0.7, 0.15], [1.05, 0.18], [1.4, 0.4], [2.8, 0.16], [3.15, 0.18], [3.5, 0.2], [3.675, 0.22], [3.85, 0.24], [4.2, 0.45], [5.6, 0.3]];
+    for (const [at, strength] of hits) {
+      for (const [pitch, share, fall] of [[58, 1, 0.32], [87, 0.6, 0.18], [640, 0.14, 0.09], [1730, 0.1, 0.06], [2890, 0.06, 0.04]]) tone(at, pitch, strength * share, fall, 0.004);
+    }
+    // 그 밑에서 점점 넓어지는 금관풍 화음
+    const chords = [[1.4, 0.5, [34, 46, 53, 58]], [2.8, 0.55, [36, 48, 55, 60, 64]], [4.2, 1.7, [38, 50, 57, 62, 66, 69]]];
+    for (const [at, fall, chord] of chords) {
+      for (const midi of chord) for (const n of [1, 2, 3, 4, 5]) tone(at, hertz(midi) * n, 0.05 / n, fall / n ** 0.5, 0.05 * n);
+    }
   }
   return out.startRendering();
 }

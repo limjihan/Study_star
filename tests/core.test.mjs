@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../public/js/core.js';
+import { RANKS } from '../public/js/ranks.js';
 
-const { applyOp, applyOps, emptyState, splitByDay, rankUp } = core;
+const { applyOp, applyOps, emptyState, latestRankUp, noteRankUp, splitByDay, rankUp } = core;
 const at = (text) => new Date(text).getTime();
 const day = (s, p = {}) => ({ s, p });
 const base = (extra = {}) => ({ ...emptyState(), categories: ['수학', '영어'], ...extra });
@@ -100,6 +101,45 @@ test('계급 상승 판정: 경계는 이상~미만, 병장은 상승이 아니�
   assert.equal(rankUp(day(5400), day(21600)).to.name, '대장');
   assert.equal(rankUp(day(21600), day(3600)), null);
   assert.equal(rankUp(day(3600), undefined), null);
+});
+
+test('‘계급 오르기 보기’ 창은 하나뿐이고, 오늘 기록의 가장 높은 계급을 보여 준다', () => {
+  const hours = (h) => ({ s: h * 3600, p: {} });
+  const look = (days, note) => {
+    const up = latestRankUp(days, '2026-12-22', note);
+    return up && [up.date, up.from.name, up.to.name, up.seen, up.closed];
+  };
+  const today = '2026-12-22';
+  const note = (from, to, more) => ({ date: today, on: today, from, to, seen: false, closed: false, ...more });
+
+  assert.equal(look({}, {}), null);
+  assert.equal(look({ [today]: hours(0.9) }, {}), null); // 병장은 처음 계급이라 오른 것이 아니에요
+  assert.equal(look({ '2026-12-21': hours(5) }, {}), null); // 어제 기록은 어제까지만
+  assert.deepEqual(look({ [today]: hours(4) }, {}), [today, '소위', '소령', false, false]); // 다른 기기에서 오른 경우
+  assert.deepEqual(look({ [today]: hours(4) }, null), [today, '소위', '소령', false, false]);
+  assert.deepEqual(look({ [today]: hours(4) }, note('byeongjang', 'soryeong')), [today, '병장', '소령', false, false]);
+  assert.deepEqual(look({ [today]: hours(4) }, note('byeongjang', 'soryeong', { seen: true, closed: true })), [today, '병장', '소령', true, true]);
+  // 더 높은 계급이 되면, 봤거나 닫았던 창도 새 계급으로 다시
+  assert.deepEqual(look({ [today]: hours(5) }, note('byeongjang', 'soryeong', { seen: true, closed: true })), [today, '병장', '준장', false, false]);
+  // 기록을 줄이면 창도 낮은 계급으로 (이미 본 것으로)
+  assert.deepEqual(look({ [today]: hours(2.5) }, note('sangsa', 'soryeong', { seen: true })), [today, '상사', '원사', true, false]);
+  assert.deepEqual(look({ [today]: hours(1) }, note('sangsa', 'soryeong', { seen: true })), [today, '병장', '하사', true, false]);
+  // 자정을 넘겨 멈춘 경우: 어제 기록의 계급이라도 오른 날에는 보여 주고, 오늘 계급이 생기면 바뀐다
+  const night = note('hasa', 'sangsa', { date: '2026-12-21', seen: true });
+  assert.deepEqual(look({ '2026-12-21': hours(2), [today]: hours(0.2) }, night), ['2026-12-21', '하사', '상사', true, false]);
+  assert.deepEqual(look({ '2026-12-21': hours(2), [today]: hours(1) }, night), [today, '병장', '하사', false, false]);
+  assert.equal(latestRankUp({ '2026-12-21': hours(2) }, '2026-12-23', night), null);
+});
+
+test('아직 못 본 계급 상승은 처음 계급부터 한 번에 이어진다', () => {
+  const rank = (name) => RANKS.find((r) => r.name === name);
+  const up = (from, to, date = '2026-12-22') => ({ date, from: rank(from), to: rank(to) });
+  const first = noteRankUp({}, up('병장', '하사'), '2026-12-22');
+  assert.deepEqual(first, { date: '2026-12-22', on: '2026-12-22', from: 'byeongjang', to: 'hasa', seen: false, closed: false });
+  const second = noteRankUp(first, up('하사', '소령'), '2026-12-22');
+  assert.deepEqual([second.from, second.to], ['byeongjang', 'soryeong']);
+  assert.deepEqual(noteRankUp({ ...first, seen: true }, up('하사', '소령'), '2026-12-22').from, 'hasa');
+  assert.deepEqual(noteRankUp(first, up('하사', '중사', '2026-12-23'), '2026-12-23').from, 'hasa');
 });
 
 test('로그인 전 기록은 계정 기록에 더해지고, 두 번 더해지지 않는다', () => {

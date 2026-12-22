@@ -1,4 +1,4 @@
-import { RANKS, MAX_MINUTES, rankFor, nextRankInfo, formatDuration, rangeText } from './ranks.js?v=2';
+import { RANKS, MAX_MINUTES, colorClass, rankFor, nextRankInfo, formatDuration, rangeText } from './ranks.js?v=3';
 import {
   BREAK_MINUTES_MAX,
   CATEGORY_MAX,
@@ -10,20 +10,22 @@ import {
   cleanCategoryName,
   dayKey,
   emptyState,
+  latestRankUp,
   minutesOf,
   newId,
+  noteRankUp,
   parseKey,
   partSeconds,
   rankUp,
   restSeconds,
   splitByDay,
-} from './core.js?v=2';
-import { Store, isStorageBlocked, loadDevice, loadLastUser, saveDevice, saveLastUser } from './store.js?v=2';
-import { firebaseConfig, APPLE_LOGIN_ENABLED } from './firebase-config.js?v=2';
-import * as sound from './sound.js?v=2';
-import * as notify from './notify.js?v=2';
-import { StudyClock } from './timer.js?v=2';
-import { playRankUp } from './rankup.js?v=2';
+} from './core.js?v=3';
+import { Store, isStorageBlocked, loadDevice, loadLastUser, saveDevice, saveLastUser, watchDevice } from './store.js?v=3';
+import { firebaseConfig, APPLE_LOGIN_ENABLED } from './firebase-config.js?v=3';
+import * as sound from './sound.js?v=3';
+import * as notify from './notify.js?v=3';
+import { StudyClock } from './timer.js?v=3';
+import { playRankUp } from './rankup.js?v=3';
 import {
   $,
   IS_INSTALLED,
@@ -39,7 +41,7 @@ import {
   prefersReducedMotion,
   svgIcon,
   wait,
-} from './util.js?v=2';
+} from './util.js?v=3';
 
 /* ───────────────────────── 기본 설정 ───────────────────────── */
 
@@ -69,6 +71,13 @@ const els = {
   historyEmpty: $('#historyEmpty'),
   historyMore: $('#historyMore'),
   notices: $('#notices'),
+  promo: {
+    box: $('#promo'),
+    play: $('#promoPlay'),
+    img: $('#promoImg'),
+    rank: $('#promoRank'),
+    close: $('#promoClose'),
+  },
   tooltip: $('#tooltip'),
   toast: $('#toast'),
   timer: {
@@ -185,6 +194,8 @@ const ICONS = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 
+/** 사이트의 버전. index.html의 data-app, 파일 주소 끝의 ?v= 와 같은 숫자여야 해요. */
+const VERSION = '3';
 const TITLE = document.title;
 const HISTORY_PAGE = 10;
 const SLIDER_MAX = 480;
@@ -224,12 +235,12 @@ const state = {
   record: null, // 직접 입력 창 { date, selected, minutes: { 이름: 분 }, changed: Set }
   openDay: null, // 상세 창에 열린 날짜
   held: null, // 계급 상승 장면이 끝날 때까지 계급판에 예전 계급으로 둘 날짜 { date, day }
-  newRank: null, // 눌러서 볼 계급 상승
   newCategory: '', // 방금 추가한 카테고리
 };
 
-/** 기기마다 다르게 두는 설정 */
-const device = loadDevice({ volume: 80, background: true, notify: true, awake: false, lastCategory: '', asked: 0, sawIosTip: false, declined: '' });
+/** 기기마다 다르게 두는 설정. rankUp: 마지막 계급 상승 (core.js의 noteRankUp) */
+const DEVICE = { volume: 80, background: true, notify: true, awake: false, lastCategory: '', asked: 0, sawIosTip: false, declined: '', rankUp: {} };
+const device = loadDevice(DEVICE);
 
 const clock = new StudyClock({ onTick: tick, onBreak });
 
@@ -255,9 +266,9 @@ function phase() {
 
 async function init() {
   // 새 버전으로 바뀐 직후, 브라우저에 남아 있던 예전 화면이 열렸다면 한 번 새로 받습니다.
-  if (document.documentElement.dataset.app !== '2') {
-    if (!sessionStorage.getItem('studystar.reloaded')) {
-      sessionStorage.setItem('studystar.reloaded', '1');
+  if (document.documentElement.dataset.app !== VERSION) {
+    if (sessionStorage.getItem('studystar.reloaded') !== VERSION) {
+      sessionStorage.setItem('studystar.reloaded', VERSION);
       location.reload();
     }
     return;
@@ -278,7 +289,7 @@ async function init() {
     setTimeout(() => state.store || enterGuest(), 3000); // 로그인 확인이 너무 오래 걸릴 때
   }
   renderAll();
-  notify.setup(onNotificationAction, sound.soundFiles);
+  notify.setup(onNotificationAction, [...sound.soundFiles, new URL('assets/fonts/cinzel-capitals.woff2', document.baseURI).href]);
   if (params.get('do') === 'stop') stopWhenReady();
   await connectLogin();
 }
@@ -293,7 +304,7 @@ async function connectLogin() {
   state.projectId = config.projectId;
 
   try {
-    const fbm = await import('./firebase.js?v=2');
+    const fbm = await import('./firebase.js?v=3');
     const fb = await fbm.loadFirebase({ config, emulator: USE_EMULATOR });
     state.fbm = fbm;
     state.fb = fb;
@@ -430,6 +441,7 @@ function renderAll() {
   renderStats();
   renderRanks();
   renderHistory();
+  renderPromo();
   renderTimer();
   if (els.pick.dialog.open) renderPick();
   if (els.day.dialog.open) renderDay();
@@ -485,12 +497,17 @@ function renderMotto() {
   els.editMotto.disabled = phase() !== 'ready';
 }
 
+/** 계급 상승 장면이 끝날 때까지는 예전 계급으로 보여 줍니다. */
+function shownDays() {
+  const { held } = state;
+  return held ? { ...data().days, [held.date]: held.day } : data().days;
+}
+
 /** highlight: 새겨지는 움직임을 보여 줄 날짜 */
 function renderGrid(highlight) {
   const now = phase();
-  const { held, today } = state;
-  const days = held ? { ...data().days, [held.date]: held.day } : data().days;
-  const entries = now === 'ready' ? sortDays(days).map(([date, day]) => [date, minutesOf(day)]) : [];
+  const { today } = state;
+  const entries = now === 'ready' ? sortDays(shownDays()).map(([date, day]) => [date, minutesOf(day)]) : [];
   if (highlight) drawn.delete('grid');
 
   draw('grid', [now, today, entries], () => {
@@ -1067,10 +1084,10 @@ function onShow() {
 /** 기기 알림을 눌렀을 때 */
 function onNotificationAction(action) {
   if (action === 'stop') stopStudy(false);
-  else if (action === 'rankUp' && state.newRank) celebrate(state.newRank);
+  else if (action === 'rankUp') watchRankUp();
 }
 
-/* 화면 위쪽의 안내 카드 (쉬는 시간, 계급 상승) */
+/* 오른쪽 위의 안내 카드 (쉬는 시간 등) */
 
 const notices = new Map();
 
@@ -1095,7 +1112,7 @@ function showNotice(kind, { icon, title, text, actions = [], onclick }) {
       : null,
   );
   notices.set(kind, node);
-  els.notices.append(node);
+  els.notices.prepend(node); // ‘계급 오르기 보기’ 창은 늘 맨 아래
 }
 
 function closeNotice(kind) {
@@ -1114,7 +1131,7 @@ function bestRankUp(before, after, dates) {
   return best;
 }
 
-/** 기기 알림에서 멈췄을 때: 화면이 열리고 소리를 낼 수 있으면 바로, 아니면 누를 수 있는 알림으로 보여 줍니다. */
+/** 기기 알림에서 멈췄을 때: 화면이 열리고 소리를 낼 수 있으면 바로, 아니면 눌러서 볼 수 있게 창만 띄웁니다. */
 async function announceRankUp(up) {
   for (let i = 0; i < 15 && document.hidden; i += 1) await wait(100); // 알림을 눌러 돌아오는 중일 수 있어요
   if (!document.hidden && sound.isUnlocked()) {
@@ -1125,24 +1142,47 @@ async function announceRankUp(up) {
   offerRankUp(up);
 }
 
-/** 눌러서 보는 계급 상승 알림 */
+/** 장면은 바로 틀지 않고, 오른쪽의 ‘계급 오르기 보기’ 창을 새 계급으로 바꿉니다. */
 function offerRankUp(up) {
-  state.newRank = up;
-  sound.preload('rankUp');
-  showNotice('rankUp', {
-    icon: chipNode(up.to),
-    title: '계급 상승',
-    text: `${up.from.name} → ${up.to.name} · 눌러서 보기`,
-    onclick: () => celebrate(up),
-  });
+  updateDevice({ rankUp: noteRankUp(device.rankUp, up, state.today) });
+  renderPromo();
   if (document.hidden) {
-    notify.show('rankUp', { title: '계급 상승', body: `${up.from.name} → ${up.to.name} · 눌러서 보기`, action: 'rankUp', stay: true });
+    notify.show('rankUp', { title: '계급 상승', body: `${up.to.en} · 눌러서 계급 오르기 보기`, action: 'rankUp', stay: true });
   }
 }
 
+/** 오른쪽에 계속 떠 있는 ‘계급 오르기 보기’ 창. 저장된 기록으로 정하므로 언제나 하나이고, 가장 높은 계급이에요. */
+function renderPromo() {
+  const up = phase() === 'ready' ? latestRankUp(shownDays(), state.today, device.rankUp) : null;
+  const { box, img, rank } = els.promo;
+  draw('promo', up && [up.to.id, up.seen, up.closed], () => {
+    box.hidden = !up || up.closed;
+    if (box.hidden) return;
+    box.className = `promo ${colorClass(up.to)}`;
+    box.classList.toggle('is-wide', Boolean(up.to.wide));
+    box.classList.toggle('is-new', !up.seen);
+    if (img.getAttribute('src') !== up.to.img) img.src = up.to.img;
+    rank.textContent = up.to.en;
+    sound.preload('rankUp');
+  });
+}
+
+function watchRankUp() {
+  const up = phase() === 'ready' ? latestRankUp(shownDays(), state.today, device.rankUp) : null;
+  if (up) celebrate(up);
+}
+
+function closePromo() {
+  const up = latestRankUp(shownDays(), state.today, device.rankUp);
+  if (up) updateDevice({ rankUp: { ...noteRankUp(null, up, state.today), seen: up.seen, closed: true } }); // 더 높은 계급이 되면 다시 떠요
+  renderPromo();
+}
+
 async function celebrate(up) {
-  state.newRank = null;
-  closeNotice('rankUp');
+  if (document.querySelector('dialog.rankup')) return; // 장면을 보는 중에 또 오르면, 끝난 뒤 창이 새 계급으로 바뀌어요
+  const first = Boolean(state.held) || !up.seen;
+  updateDevice({ rankUp: { ...noteRankUp(null, up, state.today), seen: true } });
+  notify.clear('rankUp');
   sound.unlock();
   try {
     await playRankUp({
@@ -1154,7 +1194,8 @@ async function celebrate(up) {
     });
   } finally {
     state.held = null;
-    renderGrid(up.date);
+    if (first) renderGrid(up.date); // 처음 본 계급은 계급판에 새겨지는 모습까지
+    renderPromo();
   }
 }
 
@@ -1379,8 +1420,6 @@ function deleteRecord(date) {
   const minutes = minutesOf(day);
   const ok = confirm(`${formatLongDate(date)} 기록(${formatDuration(minutes)} · ${rankFor(minutes).name})을 삭제할까요?\n계급판의 계급장도 함께 지워져요.`);
   if (!ok) return;
-  state.newRank = null;
-  closeNotice('rankUp');
   state.store.dispatch({ t: 'del', date });
   toast('기록을 삭제했어요.');
 }
@@ -1567,6 +1606,8 @@ function bindEvents() {
   els.breakBtn.addEventListener('click', openBreakDialog);
   els.timer.rest.addEventListener('click', openBreakDialog);
   els.timer.stop.addEventListener('click', () => stopStudy());
+  els.promo.play.addEventListener('click', watchRankUp);
+  els.promo.close.addEventListener('click', closePromo);
   els.motto.addEventListener('click', openMottoDialog); // 연필 버튼의 클릭도 여기로 전달돼요
   els.historyMore.addEventListener('click', () => {
     state.historyExpanded = !state.historyExpanded;
@@ -1671,6 +1712,11 @@ function bindEvents() {
   });
 
   for (const type of ['online', 'offline']) window.addEventListener(type, renderToday);
+  watchDevice(() => {
+    Object.assign(device, loadDevice(DEVICE));
+    sound.setVolume(device.volume);
+    renderPromo();
+  });
 
   // 자정이 지나면 '오늘'을 새로 계산
   setInterval(checkDayChange, 30_000);

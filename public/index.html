@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-app="2">
+<html lang="ko" data-app="3">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <link rel="preload" as="image" href="assets/snu-emblem.webp">
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </head>
 <body>
   <header class="topbar">
@@ -240,7 +240,7 @@
         <button type="button" class="btn btn-ghost" id="installBtn" hidden>앱으로 설치하기</button>
         <button type="button" class="btn btn-primary" id="brClose">완료</button>
       </div>
-      <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
+      <p class="credit">피아노 소리: Salamander Grand Piano, Alexander Holm · 계급 상승의 금관: tonejs-instruments (둘 다 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) · 현악·타악기: MuseScore General SoundFont</p>
     </div>
   </dialog>
 
@@ -314,7 +314,19 @@
     </div>
   </dialog>
 
-  <div class="notices" id="notices" role="status" aria-live="polite"></div>
+  <!-- 오른쪽 위: 안내 카드들, 그리고 계급이 오르면 계속 떠 있는 ‘계급 오르기 보기’ 창 -->
+  <div class="notices" id="notices" role="status" aria-live="polite">
+    <div class="promo" id="promo" hidden>
+      <button type="button" class="promo-main" id="promoPlay">
+        <span class="promo-mark"><img id="promoImg" alt="" decoding="async" draggable="false"></span>
+        <span class="promo-rank" id="promoRank" lang="en"></span>
+        <span class="promo-label">계급 오르기 보기</span>
+      </button>
+      <button type="button" class="promo-close" id="promoClose" aria-label="계급 오르기 보기 창 닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>

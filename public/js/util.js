@@ -1,6 +1,6 @@
 // 화면을 만들 때 함께 쓰는 작은 도구들
 
-import { parseKey } from './core.js?v=2';
+import { parseKey } from './core.js?v=3';
 
 export const $ = (selector) => document.querySelector(selector);
 

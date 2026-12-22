@@ -1,6 +1,6 @@
 // Firebase(로그인 + Firestore 저장) 연결. 설정이 있을 때만 app.js가 불러옵니다.
 
-import { applyOps, datesTouched, decodeDay, encodeDay, normalizeUser, userPatch } from './core.js?v=2';
+import { applyOps, datesTouched, decodeDay, encodeDay, normalizeUser, userPatch } from './core.js?v=3';
 
 const SDK_VERSION = '13.5.1';
 const SDK = `https://www.gstatic.com/firebasejs/${SDK_VERSION}`;

@@ -93,7 +93,7 @@ export class StudyClock {
     clearTimeout(this.#fallback);
     try {
       if (!this.#worker) {
-        this.#worker = new Worker(new URL('./tick-worker.js?v=2', import.meta.url));
+        this.#worker = new Worker(new URL('./tick-worker.js?v=3', import.meta.url));
         this.#worker.onmessage = this.check;
         this.#worker.onerror = () => this.#beatHere();
       }

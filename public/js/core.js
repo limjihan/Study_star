@@ -8,7 +8,7 @@
 //   done        이미 더한 타이머 번호들 — 같은 시간을 두 번 더하지 않기 위한 표시
 //   days        날짜별 기록 { '2026-12-22': { s: 전체 초, p: { 수학: 초 } } }
 
-import { MAX_MINUTES, RANKS, rankFor } from './ranks.js?v=2';
+import { MAX_MINUTES, RANKS, rankFor } from './ranks.js?v=3';
 
 export const DEFAULT_MOTTO = '배움은 자신을 위한 것이지만, 위대한 실천은 세상을 위한 것이다.';
 export const MOTTO_MAX = 120;
@@ -255,6 +255,41 @@ export function rankUp(before, after) {
   const from = rankFor(minutesOf(before));
   const to = rankFor(minutesOf(after));
   return RANKS.indexOf(to) > RANKS.indexOf(from) ? { from, to, minutes: minutesOf(after) } : null;
+}
+
+/* 오른쪽에 떠 있는 ‘계급 오르기 보기’ 창
+   언제나 하나이고, 오늘 기록의 가장 높은 계급을 보여 줍니다.
+   note: 이 기기에 적어 두는 마지막 계급 상승 { date: 기록의 날짜, on: 오른 날, from, to, seen: 봤는지, closed: 창을 닫았는지 } */
+
+const rankOrder = (id) => RANKS.findIndex((rank) => rank.id === id);
+
+/** 창에 보여 줄 계급 상승. 오늘 오른 계급이 없으면 null */
+export function latestRankUp(days, today, note) {
+  // 자정을 넘겨 공부하다 멈추면 어제 기록의 계급이 오르기도 해요. 그날은 그 계급을 보여 줍니다.
+  for (const date of [today, note?.on === today ? note.date : null]) {
+    const up = date && rankUp(null, days[date]);
+    if (!up) continue;
+    const top = RANKS.indexOf(up.to);
+    const known = note?.date === date ? note : null;
+    const start = rankOrder(known?.from);
+    const reached = rankOrder(known?.to) >= top;
+    return {
+      date,
+      from: RANKS[start >= 0 && start < top ? start : top - 1],
+      to: up.to,
+      minutes: up.minutes,
+      seen: reached && known.seen === true,
+      closed: reached && known.closed === true,
+    };
+  }
+  return null;
+}
+
+/** 계급이 올랐을 때 새로 적을 note. 아직 못 본 계급 상승이 있으면 그 처음 계급부터 한 번에 이어서 보여 줍니다. */
+export function noteRankUp(note, { date, from, to }, today) {
+  const waiting = note?.date === date && note.seen !== true ? rankOrder(note.from) : -1;
+  const start = waiting >= 0 && waiting < rankOrder(from.id) ? RANKS[waiting] : from;
+  return { date, on: today, from: start.id, to: to.id, seen: false, closed: false };
 }
 
 /* ───────────────────────── Firestore 문서로 바꾸기 ───────────────────────── */

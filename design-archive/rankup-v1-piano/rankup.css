@@ -1,0 +1,103 @@
+/* ───────── 계급 상승 장면 (js/rankup.js) ───────── */
+.rankup {
+  --metal: linear-gradient(180deg, #ffffff 8%, #d3d7de 42%, #8f959f 58%, #e9ecf0 88%);
+  --accent: #dfe4ec;
+  --halo: 214, 224, 240;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #f4f1e8;
+  background: radial-gradient(90% 70% at 50% 42%, #131418 0%, #08080a 60%, #040405 100%);
+}
+.rankup.is-gold {
+  --metal: linear-gradient(180deg, #fffaf0 6%, #f1dba4 38%, #b8893a 58%, #f7e6b8 90%);
+  --accent: #f0d79c;
+  --halo: 240, 208, 140;
+  background: radial-gradient(90% 70% at 50% 42%, #17140e 0%, #09080a 60%, #040405 100%);
+}
+.rankup::backdrop { background: #040405; }
+.rankup :focus { outline: none; }
+.ru-light { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ru-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.ru-stage { --size: min(80vw, 46vh, 430px); position: relative; flex: none; width: var(--size); aspect-ratio: 420 / 400; }
+.ru-stage.is-wide { width: min(94vw, 78vh, 720px); aspect-ratio: 680 / 400; }
+.ru-wreath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }
+.ru-wreath .leaf,
+.ru-wreath .gem { transform-box: view-box; transform-origin: 0 0; }
+.ru-wreath .stem { stroke-dasharray: 1; opacity: 0.85; }
+.ru-old,
+.ru-new { position: absolute; inset: 0; margin: auto; }
+.ru-old { max-width: 48%; max-height: 50%; object-fit: contain; }
+.ru-old.is-wide { max-width: 64%; }
+.ru-new { display: grid; place-items: center; width: 58%; height: 54%; }
+.is-wide .ru-new { width: 72%; height: 44%; }
+.ru-new img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 22px rgba(var(--halo), 0.28)); }
+.ru-new img { width: 100%; height: 100%; }
+.ru-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 150% 0 / 260% 100% no-repeat;
+  -webkit-mask: var(--insignia) center / contain no-repeat;
+  mask: var(--insignia) center / contain no-repeat;
+  mix-blend-mode: screen;
+}
+.ru-kicker { margin: clamp(10px, 2.4vh, 26px) 0 0; padding-left: 0.5em; font-family: var(--font-serif); font-size: clamp(14px, 2vh, 18px); font-weight: 600; letter-spacing: 0.5em; color: var(--accent); }
+.ru-name {
+  margin: clamp(0px, 0.6vh, 6px) 0 0;
+  padding: 0 0.1em 0.06em 0.28em;
+  font-family: var(--font-serif);
+  font-size: clamp(50px, 10.5vh, 104px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0.18em;
+  color: transparent;
+  background: var(--metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.ru-path { display: flex; align-items: center; gap: 12px; margin: clamp(4px, 1vh, 12px) 0 0; font-size: 16px; color: rgba(244, 241, 232, 0.6); }
+.ru-path i { font-style: normal; color: var(--accent); }
+.ru-path b { font-weight: 700; color: #fff; }
+.ru-time { margin: 4px 0 0; font-size: 14.5px; color: rgba(244, 241, 232, 0.6); }
+.ru-time b { color: #f4f1e8; font-weight: 700; }
+.ru-ok {
+  min-width: 156px;
+  min-height: 48px;
+  margin-top: clamp(16px, 3.2vh, 34px);
+  color: #17140b;
+  background: linear-gradient(180deg, #ffffff, #c3c8d0);
+  font-weight: 700;
+  box-shadow: 0 0 34px -4px rgba(var(--halo), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.is-gold .ru-ok { background: linear-gradient(180deg, #f6e5b5, #c8a557); }
+.ru-ok:hover { filter: brightness(1.07); }
+.rankup .ru-ok:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ru-skip { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); padding: 9px 13px; border: 0; border-radius: 10px; background: none; color: rgba(244, 241, 232, 0.42); font-size: 13px; cursor: pointer; }
+.ru-skip:hover { color: #fff; }
+
+/* 옆으로 눕힌 휴대폰: 계급장 옆에 글씨 */
+@media (max-height: 520px) and (min-width: 560px) {
+  .ru-body { display: grid; grid-template: 1fr repeat(5, auto) 1fr / auto auto; justify-content: center; justify-items: start; column-gap: 44px; text-align: left; }
+  .ru-stage { --size: min(44vw, 84vh); grid-row: 1 / -1; align-self: center; }
+  .ru-stage.is-wide { width: min(50vw, 130vh); }
+  .ru-kicker { grid-area: 2 / 2; margin: 0; padding-left: 4px; }
+  .ru-name { grid-area: 3 / 2; padding-left: 0; font-size: clamp(44px, 17vh, 76px); }
+  .ru-path { grid-area: 4 / 2; }
+  .ru-time { grid-area: 5 / 2; }
+  .ru-ok { grid-area: 6 / 2; }
+}

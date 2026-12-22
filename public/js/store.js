@@ -4,7 +4,7 @@
 //   ops   아직 계정에 저장하지 못한 작업들 — 인터넷이 끊기거나 창을 닫아도 남아 있다가 다시 저장돼요.
 //   화면에 보이는 state = base + ops
 
-import { applyOps, emptyState, newId, normalizeState } from './core.js?v=2';
+import { applyOps, emptyState, newId, normalizeState } from './core.js?v=3';
 
 const GUEST_KEY = 'studystar.guest.v2';
 const GUEST_KEY_V1 = 'studystar.guest.v1';
@@ -57,6 +57,9 @@ export function loadDevice(defaults) {
   return out;
 }
 export const saveDevice = (device) => write(DEVICE_KEY, device);
+
+/** 다른 탭에서 설정을 바꿨을 때 */
+export const watchDevice = (run) => window.addEventListener('storage', (event) => event.key === DEVICE_KEY && run());
 
 /** 마지막으로 로그인한 사람 — 다시 열었을 때 로그인 확인을 기다리지 않고 바로 보여 주려고 기억합니다. */
 export const loadLastUser = () => {

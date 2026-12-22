@@ -8,7 +8,8 @@
 - **시작 화면 = 계급** — 하루에 하나씩 계급장이 왼쪽 → 오른쪽, 위 → 아래로 쌓여요.
 - **공부 타이머** — `공부하기` → 카테고리(수학, 영어…)를 추가하거나 골라 누르면 공부 시간이 저절로 늘어나요. 카테고리 없이 시작해도 돼요.
 - **창을 내려도 계속** — 창을 내리거나, 화면이 꺼지거나, 창을 닫아도 시간이 그대로 흘러요. 알림을 허용하면 “공부 시간이 흐르고 있어요”라고 알려 줘요.
-- **계급 상승 장면** — 타이머를 멈춘 순간 계급이 올랐으면 피아노 소리와 함께 계급 상승 장면이 나와요. (타이머가 흐르는 동안에는 나오지 않아요) 직접 입력해서 올랐을 때는 오른쪽 위 알림을 누르면 나와요.
+- **계급 상승 장면** — 타이머를 멈춘 순간 계급이 올랐으면, 계급장이 부서졌다가 새 계급장으로 맞춰지는 장면이 웅장한 소리와 함께 나와요. 계급 이름은 영어로 나와요. (타이머가 흐르는 동안에는 나오지 않아요)
+- **계급 오르기 보기** — 계급이 오르면 오른쪽에 창 하나가 계속 떠 있어요. 누르면 장면을 몇 번이든 볼 수 있고, 더 높은 계급이 되면 창도 그 계급으로 바뀌어요. 직접 입력해서 올랐을 때도 이 창을 누르면 돼요. `×`로 닫으면 더 높은 계급이 될 때 다시 떠요.
 - **쉬는 타이머** — 정한 시간(기본 1시간)마다 잔잔한 피아노 소리로 쉬는 시간을 알려 줘요. 간격과 소리 크기를 바꿀 수 있어요.
 - **계급을 누르면** 그날의 전체 공부 시간과 카테고리별 시간이 보여요. 카테고리를 지우면 그 시간은 전체 공부 시간에만 남아요. (실수로 지웠다면 같은 이름으로 다시 만들면 돼요)
 - **직접 입력** — 타이머를 쓰지 않은 시간도 넣을 수 있고, 오늘 기록은 오늘 안에 고칠 수 있어요.
@@ -20,17 +21,17 @@
 
 ## 계급표
 
-| 하루 공부 시간 | 계급 |
-| --- | --- |
-| 1시간 미만 | 병장 |
-| 1시간 ~ 1시간 30분 | 하사 |
-| 1시간 30분 ~ 2시간 | 중사 |
-| 2시간 ~ 2시간 30분 | 상사 |
-| 2시간 30분 ~ 3시간 | 원사 |
-| 3시간 ~ 4시간 | 소위 |
-| 4시간 ~ 5시간 | 소령 |
-| 5시간 ~ 6시간 | 준장 |
-| 6시간 이상 | 대장 (준장 계급장 4개를 길게, 계급판에서 3칸) |
+| 하루 공부 시간 | 계급 | 계급이 오를 때 나오는 이름 |
+| --- | --- | --- |
+| 1시간 미만 | 병장 | (처음 계급) |
+| 1시간 ~ 1시간 30분 | 하사 | STAFF SERGEANT |
+| 1시간 30분 ~ 2시간 | 중사 | SERGEANT FIRST CLASS |
+| 2시간 ~ 2시간 30분 | 상사 | MASTER SERGEANT |
+| 2시간 30분 ~ 3시간 | 원사 | SERGEANT MAJOR |
+| 3시간 ~ 4시간 | 소위 | SECOND LIEUTENANT |
+| 4시간 ~ 5시간 | 소령 | MAJOR |
+| 5시간 ~ 6시간 | 준장 | BRIGADIER GENERAL |
+| 6시간 이상 | 대장 (준장 계급장 4개를 길게, 계급판에서 3칸) | GENERAL |
 
 구간은 **이상 ~ 미만**이에요. 예) 1시간 30분은 중사.
 
@@ -168,6 +169,7 @@ GitHub Pages를 켜 두었다면 <https://limjihan.github.io/Study_star/public/>
 | 알림이 안 와요 | 주소창 왼쪽의 사이트 설정에서 **알림 허용**, 그리고 쉬는 타이머 창에서 ‘창을 내리면 알림 보내기’가 켜져 있는지 확인. 컴퓨터·휴대폰의 방해 금지 모드도 확인해 주세요 |
 | iPhone·iPad에서 알림을 켤 수 없어요 | Apple 정책상 Safari의 공유 버튼 → **홈 화면에 추가**로 설치한 앱에서만 알림을 받을 수 있어요 (iOS 16.4 이상) |
 | 휴대폰 화면을 끄면 쉬는 소리가 안 들려요 | 쉬는 타이머 창에서 ‘화면이 꺼져도 소리 듣기’를 켜 주세요. 휴대폰이 배터리를 아끼려고 사이트를 재우면 안 들릴 수 있어요. 가장 확실한 방법은 **화면 켜 두기**예요 (공부 시간은 어떤 경우에도 정확히 계산돼요) |
+| 계급 상승 장면이 부서지지 않고 간단하게만 나와요 | 기기 설정의 **동작 줄이기**(iPhone·Windows·Mac)가 켜져 있거나, 브라우저 설정의 **그래픽(하드웨어) 가속**이 꺼져 있으면 간단한 장면으로 나와요 |
 | 새로고침한 뒤 쉬는 소리가 안 나요 | 브라우저는 화면을 한 번 누른 뒤에만 소리를 허락해요. 화면 아무 곳이나 한 번 눌러 주세요 |
 | 카카오톡·인스타그램에서 링크를 열면 로그인이 안 돼요 | Google 정책상 앱 안 브라우저에서는 로그인이 막혀 있어요. 사이트가 ‘외부 브라우저로 열기’ 안내를 띄워 줘요 |
 | 고쳤는데 사이트가 그대로예요 | 강력 새로고침 (Windows `Ctrl+Shift+R`, Mac `Cmd+Shift+R`) |
@@ -179,11 +181,14 @@ GitHub Pages를 켜 두었다면 <https://limjihan.github.io/Study_star/public/>
 | 계급 구간·계급장 이미지 | `public/js/ranks.js` |
 | 원사 계급장을 갈매기 4개로 | `public/js/ranks.js`에서 원사의 `img`를 `assets/insignia/wonsa-chevron4.webp`로 |
 | 기본 좌우명, 쉬는 타이머 기본 간격 | `public/js/core.js`의 `DEFAULT_MOTTO`, `DEFAULT_SETTINGS` |
-| 계급 상승 장면의 빛·월계수 | `public/js/rankup.js`의 `LOOKS` |
-| 피아노 곡 | `tools/piano/render.py` (악보가 들어 있어요. 만드는 법은 파일 맨 위에) |
+| 계급이 오를 때 나오는 영어 이름 | `public/js/ranks.js`의 `en` (영어 대문자로) |
+| 계급 상승 장면의 빛깔·날개 | `public/js/forge.js`의 `LOOKS`, `FEATHERS` |
+| 계급 상승 소리 | `tools/rank-sound/render.py` (만드는 법은 파일 맨 위에) |
+| 쉬는 시간 피아노 곡 | `tools/piano/render.py` (악보가 들어 있어요. 만드는 법은 파일 맨 위에) |
 | 계급판 위의 로고 | `public/assets/snu-emblem.webp` |
 | 색·글꼴·크기 | `public/css/style.css` |
 | 보관해 둔 다른 디자인(남색·금색) | `design-archive/v2-navy-gold/` |
+| 보관해 둔 예전 계급 상승 장면(피아노·월계수) | `design-archive/rankup-v1-piano/` (미리 보기 영상과 되돌리는 방법이 들어 있어요) |
 
 ## 내 컴퓨터에서 미리 보기
 
@@ -211,13 +216,15 @@ public/                  ← 웹사이트 (이 폴더가 그대로 배포돼요)
   js/firebase.js         Google 로그인 + Firestore 저장
   js/firebase-config.js  ← Firebase 설정값을 붙여넣는 곳
   js/timer.js            1초 신호, 쉬는 시간 계산, 화면 켜 두기 (tick-worker.js와 함께)
-  js/sound.js            피아노 소리
+  js/sound.js            소리 (계급 상승, 쉬는 시간)
   js/notify.js           기기 알림
-  js/rankup.js           계급 상승 장면
+  js/rankup.js           계급 상승 장면의 창
+  js/forge.js            부서졌다가 새로 맞춰지는 3D 계급장
   js/util.js             작은 도구들
-  assets/                계급장·로고·아이콘·소리
+  assets/                계급장·로고·아이콘·소리·글꼴
 tests/                   자동 검사 (node --test)
-tools/piano/             피아노 소리를 만드는 프로그램
+tools/                   소리를 만드는 프로그램 (rank-sound 계급 상승, piano 쉬는 시간)
+design-archive/          보관해 둔 예전 디자인과 계급 상승 장면
 firebase.json            배포 설정 (Hosting + Firestore 규칙)
 firestore.rules          데이터 보안 규칙 (본인만 읽기/쓰기)
 ```
@@ -229,9 +236,14 @@ firestore.rules          데이터 보안 규칙 (본인만 읽기/쓰기)
 
 공부 시간은 1초씩 세는 게 아니라 **지금 시각 − 시작 시각**으로 계산해요. 그래서 창을 닫았다 열어도 시간이 맞아요.
 
-> 파일을 고친 뒤 주소 끝의 `?v=2`는 그대로 둬도 돼요(최대 10분 뒤 반영). 여러 파일을 한꺼번에 크게 바꿀 때만 `index.html`과 `js/*.js`의 `?v=2`를 모두 `?v=3`으로 바꿔 주세요. 하나라도 빠지면 같은 파일을 두 번 불러오게 되니 꼭 전부 바꿔야 해요.
+> 파일을 고친 뒤 주소 끝의 `?v=3`은 그대로 둬도 돼요(최대 10분 뒤 반영). 여러 파일을 한꺼번에 크게 바꿀 때만 `index.html`과 `js/*.js`의 `?v=3`을 모두 `?v=4`로, `index.html`의 `data-app`과 `js/app.js`의 `VERSION`도 `4`로 바꿔 주세요. 하나라도 빠지면 사이트가 제대로 열리지 않을 수 있으니 꼭 전부 바꿔야 해요.
 
 ## 참고
 
 - 서울대학교 상징은 서울대학교의 상표예요. 개인 동기부여용으로 쓰되, 공식 사이트처럼 보이게 쓰지는 마세요.
-- 피아노 소리는 [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) (Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) 녹음으로 이 사이트를 위해 새로 만든 곡이에요. 이 출처 표시는 지우지 말아 주세요. (쉬는 타이머 창 맨 아래에도 있어요)
+- 소리는 모두 이 사이트를 위해 새로 만든 것이고, 아래의 녹음을 고쳐서 썼어요. 이 출처 표시는 지우지 말아 주세요. (쉬는 타이머 창 맨 아래에도 있어요)
+  - 쉬는 시간: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) (Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+  - 계급 상승의 금관: [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (nbrosowsky · Makefully Studios, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+  - 계급 상승의 현악·합창·타악기: MuseScore General SoundFont (S. Christian Collins, Frank Wen 외, MIT)
+  - 계급 상승의 충격음: [supersonic-scsynth-samples](https://www.npmjs.com/package/supersonic-scsynth-samples) (Sonic Pi의 소리 모음, CC0)
+- 계급이 오를 때의 영어 글꼴은 [Cinzel](https://fonts.google.com/specimen/Cinzel) (The Cinzel Project Authors, [SIL OFL 1.1](public/assets/fonts/OFL.txt))에서 대문자만 뽑은 것이에요.
